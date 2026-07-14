@@ -1,0 +1,298 @@
+CONFIG
+├── train
+│   └── seed: 2222                                                                                                                        
+│       interval: step                                                                                                                    
+│       monitor: val/accuracy                                                                                                             
+│       mode: max                                                                                                                         
+│       ema: 0.0                                                                                                                          
+│       test: false                                                                                                                       
+│       debug: false                                                                                                                      
+│       ignore_warnings: false                                                                                                            
+│       state:                                                                                                                            
+│         mode: null                                                                                                                      
+│         n_context: 0                                                                                                                    
+│         n_context_eval: 0                                                                                                               
+│       ckpt: null                                                                                                                        
+│       disable_dataset: false                                                                                                            
+│       validate_at_start: false                                                                                                          
+│       pretrained_model_path: /inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/models/hyenadna-tiny
+│       pretrained_model_strict_load: false                                                                                               
+│       pretrained_model_state_hook:                                                                                                      
+│         _name_: load_backbone                                                                                                           
+│         freeze_backbone: false                                                                                                          
+│       post_init_hook:                                                                                                                   
+│         _name_: null                                                                                                                    
+│       layer_decay:                                                                                                                      
+│         _name_: null                                                                                                                    
+│         decay: 0.7                                                                                                                      
+│       gpu_mem: 98                                                                                                                       
+│       global_batch_size: 128                                                                                                            
+│       remove_test_loader_in_eval: true                                                                                                  
+│                                                                                                                                         
+├── tolerance
+│   └── logdir: ./resume                                                                                                                  
+│       id: null                                                                                                                          
+│                                                                                                                                         
+├── wandb
+│   └── None                                                                                                                              
+├── trainer
+│   └── _target_: pytorch_lightning.Trainer                                                                                               
+│       devices: 1                                                                                                                        
+│       accelerator: gpu                                                                                                                  
+│       accumulate_grad_batches: 1                                                                                                        
+│       max_epochs: 50                                                                                                                    
+│       gradient_clip_val: 1.0                                                                                                            
+│       log_every_n_steps: 10                                                                                                             
+│       limit_train_batches: 1.0                                                                                                          
+│       limit_val_batches: 1.0                                                                                                            
+│       num_nodes: 1                                                                                                                      
+│       precision: 16                                                                                                                     
+│                                                                                                                                         
+├── loader
+│   └── batch_size: 50                                                                                                                    
+│       num_workers: 4                                                                                                                    
+│       pin_memory: true                                                                                                                  
+│       drop_last: true                                                                                                                   
+│                                                                                                                                         
+├── dataset
+│   └── _name_: genomic_benchmark                                                                                                         
+│       dataset_name: human_nontata_promoters                                                                                             
+│       dest_path: /inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/data/genomic_benchmark          
+│       max_length: 300                                                                                                                   
+│       d_output: 2                                                                                                                       
+│       use_padding: true                                                                                                                 
+│       padding_side: left                                                                                                                
+│       add_eos: false                                                                                                                    
+│       batch_size: 128                                                                                                                   
+│       train_len: 36131                                                                                                                  
+│       shuffle: true                                                                                                                     
+│       dummy_mouse_enhancers_ensembl:                                                                                                    
+│         train_len: 1210                                                                                                                 
+│         classes: 2                                                                                                                      
+│       demo_coding_vs_intergenomic_seqs:                                                                                                 
+│         train_len: 100000                                                                                                               
+│         classes: 2                                                                                                                      
+│       demo_human_or_worm:                                                                                                               
+│         train_len: 100000                                                                                                               
+│         classes: 2                                                                                                                      
+│       human_enhancers_cohn:                                                                                                             
+│         train_len: 27791                                                                                                                
+│         classes: 2                                                                                                                      
+│       human_enhancers_ensembl:                                                                                                          
+│         train_len: 154842                                                                                                               
+│         classes: 2                                                                                                                      
+│       human_ensembl_regulatory:                                                                                                         
+│         train_len: 289061                                                                                                               
+│         classes: 3                                                                                                                      
+│       human_nontata_promoters:                                                                                                          
+│         train_len: 36131                                                                                                                
+│         classes: 2                                                                                                                      
+│       human_ocr_ensembl:                                                                                                                
+│         train_len: 174756                                                                                                               
+│         classes: 2                                                                                                                      
+│       tokenizer_name: char                                                                                                              
+│       rc_aug: false                                                                                                                     
+│       return_mask: false                                                                                                                
+│                                                                                                                                         
+├── task
+│   └── _name_: masked_multiclass                                                                                                         
+│       loss: cross_entropy                                                                                                               
+│       metrics:                                                                                                                          
+│       - accuracy                                                                                                                        
+│       torchmetrics: null                                                                                                                
+│                                                                                                                                         
+├── optimizer
+│   └── _name_: adamw                                                                                                                     
+│       lr: 0.0006                                                                                                                        
+│       weight_decay: 0.1                                                                                                                 
+│       betas:                                                                                                                            
+│       - 0.9                                                                                                                             
+│       - 0.999                                                                                                                           
+│                                                                                                                                         
+├── scheduler
+│   └── _name_: cosine_warmup_timm                                                                                                        
+│       t_in_epochs: false                                                                                                                
+│       t_initial: 14150                                                                                                                  
+│       lr_min: 5.9999999999999995e-05                                                                                                    
+│       warmup_lr_init: 1.0e-06                                                                                                           
+│       warmup_t: 141.5                                                                                                                   
+│                                                                                                                                         
+├── callbacks
+│   └── learning_rate_monitor:                                                                                                            
+│         logging_interval: step                                                                                                          
+│       timer:                                                                                                                            
+│         step: true                                                                                                                      
+│         inter_step: false                                                                                                               
+│         epoch: true                                                                                                                     
+│         val: true                                                                                                                       
+│       params:                                                                                                                           
+│         total: true                                                                                                                     
+│         trainable: true                                                                                                                 
+│         fixed: true                                                                                                                     
+│       model_checkpoint:                                                                                                                 
+│         monitor: val/accuracy                                                                                                           
+│         mode: max                                                                                                                       
+│         save_top_k: 1                                                                                                                   
+│         save_last: true                                                                                                                 
+│         dirpath: checkpoints/                                                                                                           
+│         filename: val/accuracy                                                                                                          
+│         auto_insert_metric_name: false                                                                                                  
+│         verbose: true                                                                                                                   
+│                                                                                                                                         
+├── encoder
+│   └── id                                                                                                                                
+├── decoder
+│   └── _name_: sequence                                                                                                                  
+│       mode: pool                                                                                                                        
+│                                                                                                                                         
+└── model
+    └── _name_: dna_embedding                                                                                                             
+        d_model: 128                                                                                                                      
+        n_layer: 2                                                                                                                        
+        d_inner: 512                                                                                                                      
+        vocab_size: 12                                                                                                                    
+        resid_dropout: 0.0                                                                                                                
+        embed_dropout: 0.1                                                                                                                
+        fused_mlp: false                                                                                                                  
+        fused_dropout_add_ln: true                                                                                                        
+        residual_in_fp32: true                                                                                                            
+        pad_vocab_size_multiple: 8                                                                                                        
+        layer:                                                                                                                            
+          _name_: hyena                                                                                                                   
+          emb_dim: 5                                                                                                                      
+          filter_order: 64                                                                                                                
+          short_filter_order: 3                                                                                                           
+          l_max: 1026                                                                                                                     
+          modulate: true                                                                                                                  
+          w: 10                                                                                                                           
+          lr: 0.0006                                                                                                                      
+          wd: 0.0                                                                                                                         
+          lr_pos_emb: 0.0                                                                                                                 
+                                                                                                                                          
+Seed set to 2222
+[2026-07-14 02:45:27,247][__main__][INFO] - Instantiating callback <src.callbacks.timer.Timer>
+[2026-07-14 02:45:27,250][__main__][INFO] - Instantiating callback <src.callbacks.params.ParamsLog>
+[2026-07-14 02:45:27,251][__main__][INFO] - Instantiating callback <pytorch_lightning.callbacks.ModelCheckpoint>
+[2026-07-14 02:45:27,252][__main__][INFO] - Instantiating trainer <pytorch_lightning.Trainer>
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+`Trainer(limit_train_batches=1.0)` was configured so 100% of the batches per epoch will be used..
+`Trainer(limit_val_batches=1.0)` was configured so 100% of the batches will be used..
+**Using Char-level tokenizer**
+downloading human_nontata_promoters to /inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/data/genomic_benchmark
+Error executing job with overrides: ['wandb=null', 'experiment=hg38/genomic_benchmark', 'dataset.dataset_name=human_nontata_promoters', 'train.pretrained_model_path=/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt', 'model.layer.l_max=1026', 'dataset.max_length=300', 'trainer.max_epochs=50', 'trainer.devices=1', 'dataset.dest_path=/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/data/genomic_benchmark', 'train.global_batch_size=128']
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/adapters.py", line 645, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/util/retry.py", line 490, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/util/util.py", line 38, in reraise
+    raise value.with_traceback(tb)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+urllib3.exceptions.ProtocolError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/train.py", line 691, in main
+    train(config)
+    ~~~~~^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/train.py", line 653, in train
+    model = SequenceLightningModule(config)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/train.py", line 148, in __init__
+    self.setup()  ## Added by KS
+    ~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/train.py", line 152, in setup
+    self.dataset.setup()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/src/dataloaders/genomics.py", line 280, in setup
+    GenomicBenchmarkDataset(split=split,
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+                        max_length=max_len,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+                        return_mask=self.return_mask,
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/sais_all_model/biology/hyena-dna/src/dataloaders/datasets/genomic_bench_dataset.py", line 157, in __init__
+    download_dataset(dataset_name, version=0, dest_path=dest_path)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/genomic_benchmarks/loc2seq/loc2seq.py", line 47, in download_dataset
+    interval_list_dataset = _guess_location(interval_list_dataset, local_repo)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/genomic_benchmarks/utils/datasets.py", line 22, in _guess_location
+    elif (not local_repo) and requests.get(DATASET_URL_PATH / str(dataset_path) / "metadata.yaml").status_code == 200:
+                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/api.py", line 73, in get
+    return request("get", url, params=params, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/sessions.py", line 592, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/sessions.py", line 706, in send
+    r = adapter.send(request, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/adapters.py", line 660, in send
+    raise ConnectionError(err, request=request)
+requests.exceptions.ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
