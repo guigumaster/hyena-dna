@@ -1,0 +1,80 @@
+Using device: cuda
+GPU: NVIDIA H20
+Memory: 102.1 GB
+Improvements enabled:
+  - RC Augmentation: ✓
+  - Random Masking: ✓
+  - Dropout 0.4: ✓
+  - Label Smoothing: 0.2: ✓
+  - Early Stopping: ✓
+  - Attention Pooling: ✓
+  - Gradient Accumulation: ✓
+  - LR Warmup: ✓
+
+============================================================
+Dataset: human_enhancers_cohn
+Max Length: 500
+============================================================
+
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Test samples: 6948
+Train samples: 20843, Val samples: 6948
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with improved regularization...
+  Dropout: 0.4, Label Smoothing: 0.2
+  RC Aug: True, Grad Accum: 2 steps
+  LR: 0.0003, Weight Decay: 0.2
+Epoch 1: Train Loss=0.6745, Train Acc=63.57%, Val Loss=0.6563, Val Acc=67.65%
+Epoch 2: Train Loss=0.6594, Train Acc=68.65%, Val Loss=0.6513, Val Acc=69.70%
+Epoch 3: Train Loss=0.6555, Train Acc=69.53%, Val Loss=0.6506, Val Acc=70.29%
+Epoch 4: Train Loss=0.6543, Train Acc=69.83%, Val Loss=0.6513, Val Acc=70.18%
+Epoch 5: Train Loss=0.6526, Train Acc=70.20%, Val Loss=0.6579, Val Acc=67.62%
+Epoch 6: Train Loss=0.6525, Train Acc=70.29%, Val Loss=0.6490, Val Acc=70.52%
+Epoch 7: Train Loss=0.6519, Train Acc=70.47%, Val Loss=0.6516, Val Acc=70.12%
+Epoch 8: Train Loss=0.6519, Train Acc=70.16%, Val Loss=0.6522, Val Acc=69.99%
+Epoch 9: Train Loss=0.6506, Train Acc=70.76%, Val Loss=0.6491, Val Acc=70.78%
+Epoch 10: Train Loss=0.6506, Train Acc=70.85%, Val Loss=0.6486, Val Acc=70.51%
+Epoch 11: Train Loss=0.6503, Train Acc=70.94%, Val Loss=0.6488, Val Acc=70.42%
+Epoch 12: Train Loss=0.6495, Train Acc=71.15%, Val Loss=0.6486, Val Acc=71.16%
+Epoch 13: Train Loss=0.6512, Train Acc=70.43%, Val Loss=0.6519, Val Acc=69.60%
+Epoch 14: Train Loss=0.6492, Train Acc=71.03%, Val Loss=0.6468, Val Acc=70.80%
+Epoch 15: Train Loss=0.6488, Train Acc=71.02%, Val Loss=0.6457, Val Acc=71.33%
+Epoch 16: Train Loss=0.6485, Train Acc=71.10%, Val Loss=0.6473, Val Acc=70.62%
+Epoch 17: Train Loss=0.6479, Train Acc=71.22%, Val Loss=0.6474, Val Acc=70.81%
+Epoch 18: Train Loss=0.6480, Train Acc=71.34%, Val Loss=0.6489, Val Acc=70.18%
+Epoch 19: Train Loss=0.6473, Train Acc=71.54%, Val Loss=0.6531, Val Acc=69.99%
+Epoch 20: Train Loss=0.6473, Train Acc=71.32%, Val Loss=0.6537, Val Acc=69.34%
+Epoch 21: Train Loss=0.6467, Train Acc=71.47%, Val Loss=0.6461, Val Acc=71.37%
+Epoch 22: Train Loss=0.6470, Train Acc=71.49%, Val Loss=0.6456, Val Acc=71.20%
+  Early stopping triggered at epoch 22
+Test Accuracy: 71.20%
+
+============================================================
+Dataset: human_nontata_promoters
+Max Length: 300
+============================================================
+
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Test samples: 9034
+Train samples: 27097, Val samples: 9034
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with improved regularization...
+  Dropout: 0.4, Label Smoothing: 0.2
+  RC Aug: True, Grad Accum: 2 steps
+  LR: 0.0003, Weight Decay: 0.2
+Epoch 1: Train Loss=0.6359, Train Acc=75.33%, Val Loss=0.6170, Val Acc=78.94%
+Epoch 2: Train Loss=0.6196, Train Acc=79.15%, Val Loss=0.6250, Val Acc=77.40%
+Epoch 3: Train Loss=0.6159, Train Acc=79.80%, Val Loss=0.6102, Val Acc=81.14%
+Epoch 4: Train Loss=0.6137, Train Acc=80.30%, Val Loss=0.6175, Val Acc=79.57%
+Epoch 5: Train Loss=0.6111, Train Acc=80.71%, Val Loss=0.6052, Val Acc=81.56%
+Epoch 6: Train Loss=0.6096, Train Acc=81.04%, Val Loss=0.6072, Val Acc=81.46%
+Epoch 7: Train Loss=0.6088, Train Acc=81.08%, Val Loss=0.6035, Val Acc=81.60%
+Epoch 8: Train Loss=0.6078, Train Acc=81.41%, Val Loss=0.6012, Val Acc=82.62%
+Epoch 9: Train Loss=0.6064, Train Acc=81.54%, Val Loss=0.6033, Val Acc=82.23%
+Epoch 10: Train Loss=0.6061, Train Acc=81.76%, Val Loss=0.6017, Val Acc=82.29%
+Epoch 11: Train Loss=0.6052, Train Acc=81.67%, Val Loss=0.6074, Val Acc=81.37%
+Epoch 12: Train Loss=0.6039, Train Acc=81.93%, Val Loss=0.6015, Val Acc=81.80%

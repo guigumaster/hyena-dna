@@ -1,0 +1,17 @@
+Using device: cuda
+GPU: NVIDIA H20
+Memory: 102.1 GB
+Loading dataset: human_enhancers_cohn
+RC Augmentation: True
+Random Masking: 0.05
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Test samples: 6948
+Train samples: 20843, Val samples: 6948
+Creating model...
+Loading pretrained weights from /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt
+Loaded weights. Missing: 0, Unexpected: 0
+Total parameters: 1,783,319
+Trainable parameters: 1,783,319
+Backbone params: 55, Head params: 6

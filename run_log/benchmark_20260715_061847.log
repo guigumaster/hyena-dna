@@ -1,0 +1,294 @@
+Using device: cuda
+GPU: NVIDIA H20
+Memory: 102.1 GB
+Config:
+  - Dropout: 0.2
+  - Label Smoothing: 0.1
+  - Learning Rate: 0.0005
+  - Weight Decay: 0.1
+  - Early Stop Patience: 5
+
+============================================================
+Dataset: human_enhancers_cohn
+Max Length: 500
+============================================================
+
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Test samples: 6948
+Train samples: 20843, Val samples: 6948
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with improved regularization...
+  Dropout: 0.2, Label Smoothing: 0.1
+  RC Aug: True, Grad Accum: 2 steps
+  LR: 0.0005, Weight Decay: 0.1
+Error running human_enhancers_cohn: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 95.08 GiB of which 19.44 MiB is free. Process 2838477 has 17.68 GiB memory in use. Process 2913541 has 23.77 GiB memory in use. Process 2929419 has 53.06 GiB memory in use. Including non-PyTorch memory, this process has 544.00 MiB memory in use. Of the allocated memory 92.25 MiB is allocated by PyTorch, and 13.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 481, in main
+    result = run_dataset(
+        dataset_info, pretrained_path, data_path, output_dir, device,
+    ...<2 lines>...
+        early_stop_patience=args.early_stop_patience
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 380, in run_dataset
+    train_loss, train_acc = train_epoch(
+                            ~~~~~~~~~~~^
+        model, train_loader, optimizer, scheduler, device, criterion,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        grad_accum_steps=grad_accum_steps, max_grad_norm=1.0, use_amp=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 203, in train_epoch
+    logits = model(seq_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 102, in forward
+    hidden_states = self.backbone(input_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 914, in forward
+    hidden_states = self.backbone(input_ids, position_ids=position_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 728, in forward
+    hidden_states, residual = layer(hidden_states, residual)
+                              ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 530, in forward
+    hidden_states = self.mixer(hidden_states, **mixer_kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 276, in forward
+    u = self.in_proj(u)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/linear.py", line 125, in forward
+    return F.linear(input, self.weight, self.bias)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 95.08 GiB of which 19.44 MiB is free. Process 2838477 has 17.68 GiB memory in use. Process 2913541 has 23.77 GiB memory in use. Process 2929419 has 53.06 GiB memory in use. Including non-PyTorch memory, this process has 544.00 MiB memory in use. Of the allocated memory 92.25 MiB is allocated by PyTorch, and 13.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+
+============================================================
+Dataset: human_nontata_promoters
+Max Length: 300
+============================================================
+
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Test samples: 9034
+Train samples: 27097, Val samples: 9034
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with improved regularization...
+  Dropout: 0.2, Label Smoothing: 0.1
+  RC Aug: True, Grad Accum: 2 steps
+  LR: 0.0005, Weight Decay: 0.1
+Error running human_nontata_promoters: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 95.08 GiB of which 19.44 MiB is free. Process 2838477 has 17.68 GiB memory in use. Process 2913541 has 23.77 GiB memory in use. Process 2929419 has 53.15 GiB memory in use. Including non-PyTorch memory, this process has 446.00 MiB memory in use. Of the allocated memory 6.89 MiB is allocated by PyTorch, and 1.11 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 481, in main
+    result = run_dataset(
+        dataset_info, pretrained_path, data_path, output_dir, device,
+    ...<2 lines>...
+        early_stop_patience=args.early_stop_patience
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 380, in run_dataset
+    train_loss, train_acc = train_epoch(
+                            ~~~~~~~~~~~^
+        model, train_loader, optimizer, scheduler, device, criterion,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        grad_accum_steps=grad_accum_steps, max_grad_norm=1.0, use_amp=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 203, in train_epoch
+    logits = model(seq_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 102, in forward
+    hidden_states = self.backbone(input_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 914, in forward
+    hidden_states = self.backbone(input_ids, position_ids=position_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 724, in forward
+    hidden_states = self.embeddings(input_ids, position_ids=position_ids,)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/standalone_hyenadna.py", line 682, in forward
+    embeddings = self.word_embeddings(input_ids)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/sparse.py", line 190, in forward
+    return F.embedding(
+           ~~~~~~~~~~~^
+        input,
+        ^^^^^^
+    ...<5 lines>...
+        self.sparse,
+        ^^^^^^^^^^^^
+    )
+    ^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/functional.py", line 2551, in embedding
+    return torch.embedding(weight, input, padding_idx, scale_grad_by_freq, sparse)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 95.08 GiB of which 19.44 MiB is free. Process 2838477 has 17.68 GiB memory in use. Process 2913541 has 23.77 GiB memory in use. Process 2929419 has 53.15 GiB memory in use. Including non-PyTorch memory, this process has 446.00 MiB memory in use. Of the allocated memory 6.89 MiB is allocated by PyTorch, and 1.11 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+
+============================================================
+Dataset: dummy_mouse_enhancers_ensembl
+Max Length: 2500
+============================================================
+
+downloading dummy_mouse_enhancers_ensembl to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/data/genomic_benchmark
+Error running dummy_mouse_enhancers_ensembl: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/adapters.py", line 645, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/util/retry.py", line 490, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/util/util.py", line 38, in reraise
+    raise value.with_traceback(tb)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/urllib3/connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/http/client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+urllib3.exceptions.ProtocolError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 481, in main
+    result = run_dataset(
+        dataset_info, pretrained_path, data_path, output_dir, device,
+    ...<2 lines>...
+        early_stop_patience=args.early_stop_patience
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/run_benchmark.py", line 271, in run_dataset
+    train_dataset = GenomicBenchmarkDataset(
+        split='train',
+    ...<7 lines>...
+        dest_path=data_path,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/src/dataloaders/datasets/genomic_bench_dataset.py", line 157, in __init__
+    download_dataset(dataset_name, version=0, dest_path=dest_path)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/genomic_benchmarks/loc2seq/loc2seq.py", line 47, in download_dataset
+    interval_list_dataset = _guess_location(interval_list_dataset, local_repo)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/genomic_benchmarks/utils/datasets.py", line 22, in _guess_location
+    elif (not local_repo) and requests.get(DATASET_URL_PATH / str(dataset_path) / "metadata.yaml").status_code == 200:
+                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/api.py", line 73, in get
+    return request("get", url, params=params, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/sessions.py", line 592, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/sessions.py", line 706, in send
+    r = adapter.send(request, **kwargs)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/requests/adapters.py", line 660, in send
+    raise ConnectionError(err, request=request)
+requests.exceptions.ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+
+============================================================
+BENCHMARK SUMMARY
+============================================================
+human_enhancers_cohn: ERROR - CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 95.08 GiB of which 19.44 MiB is free. Process 2838477 has 17.68 GiB memory in use. Process 2913541 has 23.77 GiB memory in use. Process 2929419 has 53.06 GiB memory in use. Including non-PyTorch memory, this process has 544.00 MiB memory in use. Of the allocated memory 92.25 MiB is allocated by PyTorch, and 13.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+human_nontata_promoters: ERROR - CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 95.08 GiB of which 19.44 MiB is free. Process 2838477 has 17.68 GiB memory in use. Process 2913541 has 23.77 GiB memory in use. Process 2929419 has 53.15 GiB memory in use. Including non-PyTorch memory, this process has 446.00 MiB memory in use. Of the allocated memory 6.89 MiB is allocated by PyTorch, and 1.11 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+dummy_mouse_enhancers_ensembl: ERROR - ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Final results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+============================================================

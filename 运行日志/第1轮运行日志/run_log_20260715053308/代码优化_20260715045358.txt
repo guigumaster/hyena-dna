@@ -1,0 +1,25 @@
+Let me explore the key code files to understand the current implementationLet me read the key source files to understand the current implementationNow I have a complete understanding of the codebase. Let me also check the baseline and any existing flash_attn compatibility layer.
+
+Now I have a complete understanding of the baseline. Let me implement the improvements. The key changes needed are:
+
+1. **RC augmentation** - already exists in dataset but not enabled
+2. **Stronger dropout** - increase classifier dropout, add residual dropout
+3. **Label smoothing** - replace standard CE loss
+4. **Early stopping** - add patience-based stopping
+5. **Better hyperparameters** - address severe overfitting
+
+Let me implement all the changes:
+
+Let me re-read the full file carefully and plan targeted edits:
+
+Now let me implement all the changes. I'll rewrite the files completely for clarity:
+
+Now let me update the `run_benchmark.py` with the same improvementsNow let me update the config file to enable RC augmentation and improved regularization:
+
+Now let me create the `run.sh` scriptLet me update `train_finetune.py` to accept command-line arguments for better compatibility with the run.sh scriptNow let me update `run_benchmark.py` to accept command-line arguments too
+
+Let me verify the final state of all modified files
+
+Let me verify the config and run.sh files are correct:
+
+I need to fix the `--rc_aug` argument in the run.sh since `store_true` doesn't take a valueNow let me also verify the dataset's `rc_aug` implementation is correct

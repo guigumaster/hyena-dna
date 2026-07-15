@@ -1,0 +1,161 @@
+Auto-selected GPU 1
+Using device: cuda
+GPU: NVIDIA H20
+Memory: 102.1 GB
+Config:
+  - Dropout: 0.1
+  - Label Smoothing: 0.05
+  - Learning Rate: 0.0003
+  - Weight Decay: 0.05
+  - Early Stop Patience: 7
+Dataset human_enhancers_cohn: available
+Dataset human_nontata_promoters: available
+
+============================================================
+Dataset: human_enhancers_cohn
+Max Length: 500
+============================================================
+
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Test samples: 6948
+Train samples: 20843, Val samples: 6948
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with balanced regularization...
+  Dropout: 0.1, Label Smoothing: 0.05
+  RC Aug: True, Grad Accum: 2 steps
+  LR: 0.0003, Weight Decay: 0.05
+Epoch 1: Train Loss=0.6441, Train Acc=64.23%, Val Loss=0.6225, Val Acc=67.23%, Val AUC=0.7648
+Epoch 2: Train Loss=0.5984, Train Acc=69.77%, Val Loss=0.5912, Val Acc=70.22%, Val AUC=0.7803
+Epoch 3: Train Loss=0.5903, Train Acc=70.41%, Val Loss=0.5981, Val Acc=69.14%, Val AUC=0.7745
+Epoch 4: Train Loss=0.5880, Train Acc=70.54%, Val Loss=0.6119, Val Acc=67.17%, Val AUC=0.7861
+Epoch 5: Train Loss=0.5861, Train Acc=70.79%, Val Loss=0.5876, Val Acc=70.73%, Val AUC=0.7890
+Epoch 6: Train Loss=0.5845, Train Acc=70.97%, Val Loss=0.5986, Val Acc=69.70%, Val AUC=0.7866
+Epoch 7: Train Loss=0.5837, Train Acc=71.03%, Val Loss=0.5899, Val Acc=70.61%, Val AUC=0.7909
+Epoch 8: Train Loss=0.5813, Train Acc=71.27%, Val Loss=0.5962, Val Acc=71.09%, Val AUC=0.7863
+Epoch 9: Train Loss=0.5809, Train Acc=71.23%, Val Loss=0.5824, Val Acc=71.49%, Val AUC=0.7916
+Epoch 10: Train Loss=0.5817, Train Acc=71.48%, Val Loss=0.5862, Val Acc=71.37%, Val AUC=0.7930
+Epoch 11: Train Loss=0.5802, Train Acc=71.52%, Val Loss=0.5873, Val Acc=70.48%, Val AUC=0.7919
+Epoch 12: Train Loss=0.5786, Train Acc=71.63%, Val Loss=0.5793, Val Acc=71.49%, Val AUC=0.7937
+Epoch 13: Train Loss=0.5794, Train Acc=71.52%, Val Loss=0.5996, Val Acc=69.03%, Val AUC=0.7952
+Epoch 14: Train Loss=0.5790, Train Acc=71.66%, Val Loss=0.5814, Val Acc=71.69%, Val AUC=0.7952
+Epoch 15: Train Loss=0.5777, Train Acc=71.70%, Val Loss=0.5834, Val Acc=71.72%, Val AUC=0.7951
+Epoch 16: Train Loss=0.5753, Train Acc=71.96%, Val Loss=0.5779, Val Acc=71.86%, Val AUC=0.7963
+Epoch 17: Train Loss=0.5762, Train Acc=71.78%, Val Loss=0.6025, Val Acc=69.31%, Val AUC=0.7924
+Epoch 18: Train Loss=0.5741, Train Acc=72.23%, Val Loss=0.5774, Val Acc=71.92%, Val AUC=0.7952
+Epoch 19: Train Loss=0.5746, Train Acc=72.08%, Val Loss=0.5928, Val Acc=71.69%, Val AUC=0.7954
+Epoch 20: Train Loss=0.5728, Train Acc=72.21%, Val Loss=0.5819, Val Acc=71.23%, Val AUC=0.7987
+Epoch 21: Train Loss=0.5742, Train Acc=72.08%, Val Loss=0.5771, Val Acc=71.91%, Val AUC=0.7983
+Epoch 22: Train Loss=0.5730, Train Acc=72.18%, Val Loss=0.5872, Val Acc=71.36%, Val AUC=0.7985
+Epoch 23: Train Loss=0.5722, Train Acc=72.46%, Val Loss=0.5753, Val Acc=72.19%, Val AUC=0.8003
+Epoch 24: Train Loss=0.5726, Train Acc=71.99%, Val Loss=0.5757, Val Acc=71.95%, Val AUC=0.7990
+Epoch 25: Train Loss=0.5715, Train Acc=72.34%, Val Loss=0.5882, Val Acc=71.00%, Val AUC=0.7971
+Epoch 26: Train Loss=0.5697, Train Acc=72.41%, Val Loss=0.5755, Val Acc=72.27%, Val AUC=0.8011
+Epoch 27: Train Loss=0.5693, Train Acc=72.67%, Val Loss=0.5746, Val Acc=72.15%, Val AUC=0.8010
+Epoch 28: Train Loss=0.5686, Train Acc=72.51%, Val Loss=0.5759, Val Acc=72.27%, Val AUC=0.7983
+Epoch 29: Train Loss=0.5686, Train Acc=72.76%, Val Loss=0.5802, Val Acc=71.75%, Val AUC=0.8020
+Epoch 30: Train Loss=0.5660, Train Acc=73.07%, Val Loss=0.5767, Val Acc=71.91%, Val AUC=0.8008
+  Early stopping triggered at epoch 30
+Test Accuracy: 71.91%, AUC=0.8008
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+
+============================================================
+Dataset: human_nontata_promoters
+Max Length: 300
+============================================================
+
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Test samples: 9034
+Train samples: 27097, Val samples: 9034
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with balanced regularization...
+  Dropout: 0.1, Label Smoothing: 0.05
+  RC Aug: True, Grad Accum: 2 steps
+  LR: 0.0003, Weight Decay: 0.05
+Epoch 1: Train Loss=0.5407, Train Acc=76.15%, Val Loss=0.5055, Val Acc=80.32%, Val AUC=0.8631
+Epoch 2: Train Loss=0.4889, Train Acc=80.68%, Val Loss=0.4778, Val Acc=81.15%, Val AUC=0.8789
+Epoch 3: Train Loss=0.4763, Train Acc=81.66%, Val Loss=0.4592, Val Acc=83.00%, Val AUC=0.8961
+Epoch 4: Train Loss=0.4618, Train Acc=82.55%, Val Loss=0.4466, Val Acc=83.94%, Val AUC=0.9042
+Epoch 5: Train Loss=0.4551, Train Acc=82.75%, Val Loss=0.4579, Val Acc=82.53%, Val AUC=0.9050
+Epoch 6: Train Loss=0.4489, Train Acc=83.51%, Val Loss=0.4470, Val Acc=83.68%, Val AUC=0.9091
+Epoch 7: Train Loss=0.4435, Train Acc=83.95%, Val Loss=0.4419, Val Acc=84.14%, Val AUC=0.9096
+Epoch 8: Train Loss=0.4408, Train Acc=83.98%, Val Loss=0.4492, Val Acc=83.29%, Val AUC=0.9130
+Epoch 9: Train Loss=0.4343, Train Acc=84.58%, Val Loss=0.4413, Val Acc=84.39%, Val AUC=0.9118
+Epoch 10: Train Loss=0.4314, Train Acc=84.62%, Val Loss=0.4248, Val Acc=85.55%, Val AUC=0.9193
+Epoch 11: Train Loss=0.4260, Train Acc=85.38%, Val Loss=0.4278, Val Acc=85.64%, Val AUC=0.9193
+Epoch 12: Train Loss=0.4222, Train Acc=85.51%, Val Loss=0.4222, Val Acc=85.59%, Val AUC=0.9249
+Epoch 13: Train Loss=0.4201, Train Acc=85.48%, Val Loss=0.4256, Val Acc=85.29%, Val AUC=0.9227
+Epoch 14: Train Loss=0.4144, Train Acc=86.07%, Val Loss=0.4145, Val Acc=86.01%, Val AUC=0.9279
+Epoch 15: Train Loss=0.4123, Train Acc=86.18%, Val Loss=0.4099, Val Acc=86.58%, Val AUC=0.9292
+Epoch 16: Train Loss=0.4036, Train Acc=86.85%, Val Loss=0.4114, Val Acc=86.27%, Val AUC=0.9288
+Epoch 17: Train Loss=0.4048, Train Acc=86.80%, Val Loss=0.4078, Val Acc=86.46%, Val AUC=0.9302
+Epoch 18: Train Loss=0.3946, Train Acc=87.53%, Val Loss=0.4046, Val Acc=87.09%, Val AUC=0.9343
+Epoch 19: Train Loss=0.3910, Train Acc=87.70%, Val Loss=0.4076, Val Acc=86.66%, Val AUC=0.9327
+Epoch 20: Train Loss=0.3856, Train Acc=88.30%, Val Loss=0.4022, Val Acc=86.93%, Val AUC=0.9340
+Epoch 21: Train Loss=0.3813, Train Acc=88.44%, Val Loss=0.4287, Val Acc=84.07%, Val AUC=0.9357
+Epoch 22: Train Loss=0.3759, Train Acc=88.74%, Val Loss=0.3906, Val Acc=87.70%, Val AUC=0.9419
+Epoch 23: Train Loss=0.3711, Train Acc=89.33%, Val Loss=0.3860, Val Acc=88.36%, Val AUC=0.9420
+Epoch 24: Train Loss=0.3619, Train Acc=89.86%, Val Loss=0.3813, Val Acc=88.71%, Val AUC=0.9457
+Epoch 25: Train Loss=0.3592, Train Acc=90.14%, Val Loss=0.3743, Val Acc=89.23%, Val AUC=0.9488
+Epoch 26: Train Loss=0.3507, Train Acc=90.70%, Val Loss=0.3806, Val Acc=88.62%, Val AUC=0.9479
+Epoch 27: Train Loss=0.3474, Train Acc=90.93%, Val Loss=0.3796, Val Acc=89.15%, Val AUC=0.9476
+Epoch 28: Train Loss=0.3401, Train Acc=91.52%, Val Loss=0.3800, Val Acc=89.21%, Val AUC=0.9487
+Epoch 29: Train Loss=0.3361, Train Acc=91.70%, Val Loss=0.3641, Val Acc=90.04%, Val AUC=0.9547
+Epoch 30: Train Loss=0.3289, Train Acc=92.14%, Val Loss=0.3658, Val Acc=90.10%, Val AUC=0.9548
+Epoch 31: Train Loss=0.3206, Train Acc=92.68%, Val Loss=0.3548, Val Acc=90.68%, Val AUC=0.9594
+Epoch 32: Train Loss=0.3200, Train Acc=92.69%, Val Loss=0.3491, Val Acc=91.32%, Val AUC=0.9621
+Epoch 33: Train Loss=0.3129, Train Acc=93.25%, Val Loss=0.3559, Val Acc=90.66%, Val AUC=0.9594
+Epoch 34: Train Loss=0.3088, Train Acc=93.41%, Val Loss=0.3502, Val Acc=90.92%, Val AUC=0.9630
+Epoch 35: Train Loss=0.3024, Train Acc=93.88%, Val Loss=0.3530, Val Acc=90.99%, Val AUC=0.9597
+Epoch 36: Train Loss=0.2963, Train Acc=94.23%, Val Loss=0.3476, Val Acc=91.40%, Val AUC=0.9633
+Epoch 37: Train Loss=0.2936, Train Acc=94.43%, Val Loss=0.3420, Val Acc=91.51%, Val AUC=0.9661
+Epoch 38: Train Loss=0.2897, Train Acc=94.61%, Val Loss=0.3469, Val Acc=91.33%, Val AUC=0.9673
+Epoch 39: Train Loss=0.2870, Train Acc=94.89%, Val Loss=0.3397, Val Acc=92.05%, Val AUC=0.9693
+Epoch 40: Train Loss=0.2831, Train Acc=95.02%, Val Loss=0.3486, Val Acc=91.11%, Val AUC=0.9676
+Epoch 41: Train Loss=0.2776, Train Acc=95.42%, Val Loss=0.3503, Val Acc=91.73%, Val AUC=0.9669
+Epoch 42: Train Loss=0.2749, Train Acc=95.60%, Val Loss=0.3358, Val Acc=92.37%, Val AUC=0.9692
+Epoch 43: Train Loss=0.2737, Train Acc=95.55%, Val Loss=0.3436, Val Acc=91.84%, Val AUC=0.9708
+Epoch 44: Train Loss=0.2689, Train Acc=95.95%, Val Loss=0.3345, Val Acc=92.63%, Val AUC=0.9709
+Epoch 45: Train Loss=0.2675, Train Acc=96.08%, Val Loss=0.3354, Val Acc=92.47%, Val AUC=0.9719
+Epoch 46: Train Loss=0.2641, Train Acc=96.33%, Val Loss=0.3237, Val Acc=92.64%, Val AUC=0.9740
+Epoch 47: Train Loss=0.2605, Train Acc=96.37%, Val Loss=0.3352, Val Acc=92.65%, Val AUC=0.9727
+Epoch 48: Train Loss=0.2575, Train Acc=96.72%, Val Loss=0.3276, Val Acc=93.29%, Val AUC=0.9736
+Epoch 49: Train Loss=0.2574, Train Acc=96.75%, Val Loss=0.3211, Val Acc=93.28%, Val AUC=0.9757
+Epoch 50: Train Loss=0.2536, Train Acc=96.92%, Val Loss=0.3340, Val Acc=92.80%, Val AUC=0.9731
+Epoch 51: Train Loss=0.2531, Train Acc=96.90%, Val Loss=0.3197, Val Acc=93.18%, Val AUC=0.9768
+Epoch 52: Train Loss=0.2495, Train Acc=97.13%, Val Loss=0.3172, Val Acc=93.57%, Val AUC=0.9781
+Epoch 53: Train Loss=0.2470, Train Acc=97.30%, Val Loss=0.3285, Val Acc=93.08%, Val AUC=0.9786
+Epoch 54: Train Loss=0.2442, Train Acc=97.48%, Val Loss=0.3308, Val Acc=93.34%, Val AUC=0.9764
+Epoch 55: Train Loss=0.2451, Train Acc=97.41%, Val Loss=0.3398, Val Acc=92.93%, Val AUC=0.9732
+Epoch 56: Train Loss=0.2421, Train Acc=97.60%, Val Loss=0.3401, Val Acc=92.98%, Val AUC=0.9777
+Epoch 57: Train Loss=0.2414, Train Acc=97.61%, Val Loss=0.3225, Val Acc=93.65%, Val AUC=0.9781
+Epoch 58: Train Loss=0.2361, Train Acc=97.95%, Val Loss=0.3162, Val Acc=93.81%, Val AUC=0.9787
+Epoch 59: Train Loss=0.2370, Train Acc=97.85%, Val Loss=0.3190, Val Acc=94.00%, Val AUC=0.9798
+Epoch 60: Train Loss=0.2373, Train Acc=97.92%, Val Loss=0.3222, Val Acc=93.87%, Val AUC=0.9787
+Epoch 61: Train Loss=0.2348, Train Acc=98.00%, Val Loss=0.3173, Val Acc=94.04%, Val AUC=0.9806
+Epoch 62: Train Loss=0.2358, Train Acc=97.98%, Val Loss=0.3156, Val Acc=94.22%, Val AUC=0.9805
+Epoch 63: Train Loss=0.2305, Train Acc=98.28%, Val Loss=0.3116, Val Acc=94.56%, Val AUC=0.9822
+Epoch 64: Train Loss=0.2308, Train Acc=98.27%, Val Loss=0.3147, Val Acc=94.24%, Val AUC=0.9814
+Epoch 65: Train Loss=0.2283, Train Acc=98.41%, Val Loss=0.3184, Val Acc=94.21%, Val AUC=0.9762
+Epoch 66: Train Loss=0.2284, Train Acc=98.40%, Val Loss=0.3229, Val Acc=94.14%, Val AUC=0.9783
+Epoch 67: Train Loss=0.2271, Train Acc=98.46%, Val Loss=0.3279, Val Acc=93.97%, Val AUC=0.9782
+Epoch 68: Train Loss=0.2294, Train Acc=98.33%, Val Loss=0.3249, Val Acc=93.75%, Val AUC=0.9808
+Epoch 69: Train Loss=0.2235, Train Acc=98.71%, Val Loss=0.3138, Val Acc=94.62%, Val AUC=0.9822
+Epoch 70: Train Loss=0.2235, Train Acc=98.68%, Val Loss=0.3257, Val Acc=93.88%, Val AUC=0.9800
+  Early stopping triggered at epoch 70
+Test Accuracy: 93.88%, AUC=0.9800
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+
+============================================================
+BENCHMARK SUMMARY
+============================================================
+human_enhancers_cohn: Best Val Acc=72.27%, Test Acc=71.91%, AUC=0.8008 (trained 30 epochs)
+human_nontata_promoters: Best Val Acc=94.62%, Test Acc=93.88%, AUC=0.9800 (trained 70 epochs)
+
+Average best validation accuracy: 83.44%
+
+Final results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna/checkpoints/benchmark_results.json
+============================================================
