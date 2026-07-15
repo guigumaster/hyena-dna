@@ -1,0 +1,34 @@
+[Init] TMPDIR set to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/tmp
+Device: cuda
+GPU: NVIDIA H20, Mem: 102.1GB
+
+Dataset: human_enhancers_cohn, BS=128, SAM=True(rho=0.02), VAT=True(weight=0.1)
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Train: 20843, Val: 6948
+Loaded. Missing: 0, Unexpected: 0
+Training: SAM=True, VAT=True, BS=128, GA=2, LR=0.0003
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 397, in <module>
+    main()
+    ~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 383, in main
+    r = run_dataset(di, pp, dp, od, device, dropout=args.dropout, ls=args.label_smoothing,
+        lr=args.lr, wd=args.weight_decay, esp=args.early_stop_patience,
+        use_sam=args.use_sam, use_vat=args.use_vat, sr=args.sam_rho,
+        ve=args.vat_eps, vx=args.vat_xi, vw=args.vat_weight, ga=args.grad_accum_steps, bs=args.batch_size)
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 293, in run_dataset
+    tl, tc, tv, ta = train_epoch(model, tl, opt, sched, device, crit, ga=ga, use_sam=use_sam, use_vat=use_vat, sr=sr, ve=ve, vx=vx, vw=vw)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 208, in train_epoch
+    if use_vat and model.training: vl = compute_vat_loss(model, sid, lg.detach(), eps=ve, xi=vx)
+                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 90, in compute_vat_loss
+    if model.use_res_dropout and model.training: h = model.res_dropout(h)
+                                                     ^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1928, in __getattr__
+    raise AttributeError(
+        f"'{type(self).__name__}' object has no attribute '{name}'"
+    )
+AttributeError: 'SeqCls' object has no attribute 'res_dropout'. Did you mean: 'res_drop'?

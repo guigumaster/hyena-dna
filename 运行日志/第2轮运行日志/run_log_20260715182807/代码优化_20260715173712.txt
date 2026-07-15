@@ -1,0 +1,81 @@
+Let me start by exploring the project structure and understanding the codebaseLet me explore the source code and key files more deeply.
+
+Let me check the run_benchmark.py and the existing logsNow I have a thorough understanding of all the issues. Let me analyze the v5 failures and create the v6 improvements.
+
+**v5 Analysis:**
+- Batch size 512-1024 was too large for 1.6M param model → gradients too averaged
+- LR 4e-3 was too high → optimization became unstable
+- SAM rho=0.05 + VAT weight=0.3 was too aggressive
+- Scheduler stepping per batch caused premature LR decay
+- SAM param group management was broken
+
+**v6 Strategy:**
+- Batch size 128 (with grad accumulation 2 → effective 256)
+- LR 3e-4 (appropriate for small model)
+- SAM rho=0.02, VAT weight=0.1
+- Scheduler per epoch
+- Properly fix SAM implementation
+
+Let me now write the improved codeNow let me update the benchmark script with the same fixes:
+
+Now let me create the run.sh scriptLet me verify the files are all correctly writtenAll files are correctly written. Now let me provide a comprehensive summary of all the changes made.
+
+---
+
+## 项目改进总结
+
+### v5 失败分析
+
+**v5 核心问题：** 超大batch（512-1024）+ 高学习率（4e-3）+ 激进的SAM/VAT参数导致训练不稳定
+
+| 问题 | 表现 | 根因 |
+|------|------|------|
+| batch_size=512/1024 过大 | 1.6M参数模型梯度过于平均，泛化能力下降 | 小模型不适合超大batch |
+| LR=4e-3/8e-3 过高 | 优化过程震荡，无法收敛到好的局部极小值 | 线性缩放规则不适配小模型 |
+| SAM rho=0.05 过大 | 权重扰动太大，破坏已学到的特征 | 小模型需要更小的扰动半径 |
+| VAT weight=0.3 过大 | 正则化项压倒CE loss，模型无法学习 | VAT weight应远小于1 |
+| 调度器 per-batch | 大量batch导致LR过早衰减到0 | 应改为per-epoch |
+| SAM param_group 管理错误 | 不同layer的LR设置无效 | 需正确初始化param_groups |
+
+### v6 解决方案
+
+**修改的文件：**
+
+1. **`train_finetune.py`** (1180行) - 主要训练脚本
+2. **`run_benchmark.py`** (397行) - 多数据集基准测试脚本
+3. **`run_log/run.sh`** (255行) - 执行流水线脚本
+
+**关键参数变更：**
+
+| 参数 | v5 (失败) | v6 (改进) | 理由 |
+|------|-----------|-----------|------|
+| batch_size | 512/1024 | **128** | 适合1.6M小模型 |
+| grad_accum_steps | 1 | **2** | 有效batch=256 |
+| lr | 4e-3 / 8e-3 | **3e-4** | 避免优化不稳定 |
+| sam_rho | 0.05 | **0.02** | 更小的扰动半径 |
+| vat_weight | 0.3 | **0.1** | 避免正则化过强 |
+| vat_eps | 1.0 | **0.5** | 减小对抗扰动幅度 |
+| label_smoothing | 0.1 | **0.05** | 更温和的正则化 |
+| dropout | 0.15 | **0.2** | 更强的正则化 |
+| weight_decay | 0.05 | **0.1** | 更强的正则化 |
+| early_stop_patience | 15 | **10** | 更快停止无效训练 |
+| warmup | 500 steps | **3 epochs** | per-epoch调度 |
+| 调度器粒度 | per-batch | **per-epoch** | 避免LR过早衰减 |
+
+**代码修复：**
+
+1. **SAM优化器修复**：`SAM.__init__` 现在正确地将 `param_groups` 传递给 `base_optimizer`，确保不同layer的LR设置生效（v5中直接覆盖 `param_groups` 导致base_optimizer的LR设置失效）
+2. **VAT实现修复**：使用 `F.normalize` 替代手动归一化，确保数值稳定性
+3. **调度器修复**：从per-batch改为per-epoch，避免大量batch导致LR过早衰减
+4. **梯度累积修复**：正确处理accumulation steps，确保SAM只在实际更新步执行
+5. **LayerNorm初始化**：添加了 `nn.init.ones_` 初始化
+
+### 流水线执行步骤
+
+`run.sh` 执行：
+1. 环境准备与硬件检测
+2. 清理临时文件
+3. 训练 `human_enhancers_cohn` (SAM+VAT, bs=128, eff=256)
+4. 训练 `human_nontata_promoters` (SAM+VAT, bs=128, eff=256)
+5. 多数据集基准测试
+6. 结果汇总与基线对比

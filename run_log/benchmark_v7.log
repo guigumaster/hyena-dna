@@ -1,0 +1,195 @@
+[Init] TMPDIR set to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/tmp
+Device: cuda
+GPU: NVIDIA H20, Mem: 102.1GB
+
+Dataset: human_enhancers_cohn, BS=64, SAM=True(rho=0.01), VAT=True(weight=0.05)
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Train: 20843, Val: 6948
+Loaded. Missing: 0, Unexpected: 0
+Training: SAM=True, VAT=True, BS=64, GA=2, LR=0.0005
+Epoch 1: Train Loss=0.6401 Acc=63.19%, Val Loss=0.6086 Acc=66.91%, AUC=0.7354 | LR=1.00e-04
+Epoch 2: Train Loss=0.6162 Acc=66.29%, Val Loss=0.6048 Acc=67.66%, AUC=0.7594 | LR=1.75e-04
+Epoch 3: Train Loss=0.5972 Acc=68.67%, Val Loss=0.5946 Acc=68.34%, AUC=0.7737 | LR=2.50e-04
+Epoch 4: Train Loss=0.5896 Acc=69.81%, Val Loss=0.5847 Acc=68.16%, AUC=0.7766 | LR=2.50e-04
+Epoch 5: Train Loss=0.5828 Acc=69.96%, Val Loss=0.5860 Acc=68.21%, AUC=0.7786 | LR=2.50e-04
+Epoch 6: Train Loss=0.5760 Acc=70.28%, Val Loss=0.5695 Acc=70.09%, AUC=0.7800 | LR=2.49e-04
+Epoch 7: Train Loss=0.5760 Acc=70.53%, Val Loss=0.5754 Acc=70.54%, AUC=0.7831 | LR=2.49e-04
+Epoch 8: Train Loss=0.5746 Acc=70.51%, Val Loss=0.5622 Acc=70.68%, AUC=0.7868 | LR=2.48e-04
+Epoch 9: Train Loss=0.5740 Acc=70.75%, Val Loss=0.5639 Acc=70.62%, AUC=0.7835 | LR=2.48e-04
+Epoch 10: Train Loss=0.5699 Acc=70.85%, Val Loss=0.5698 Acc=70.21%, AUC=0.7864 | LR=2.47e-04
+Epoch 11: Train Loss=0.5676 Acc=71.12%, Val Loss=0.5640 Acc=70.78%, AUC=0.7875 | LR=2.46e-04
+Epoch 12: Train Loss=0.5659 Acc=71.25%, Val Loss=0.5751 Acc=69.66%, AUC=0.7922 | LR=2.45e-04
+Epoch 13: Train Loss=0.5671 Acc=71.12%, Val Loss=0.5611 Acc=70.91%, AUC=0.7894 | LR=2.44e-04
+Epoch 14: Train Loss=0.5656 Acc=71.17%, Val Loss=0.5588 Acc=71.11%, AUC=0.7904 | LR=2.42e-04
+Epoch 15: Train Loss=0.5648 Acc=71.60%, Val Loss=0.5608 Acc=70.57%, AUC=0.7903 | LR=2.41e-04
+Epoch 16: Train Loss=0.5633 Acc=71.42%, Val Loss=0.5588 Acc=71.47%, AUC=0.7903 | LR=2.39e-04
+Epoch 17: Train Loss=0.5617 Acc=71.59%, Val Loss=0.5579 Acc=71.65%, AUC=0.7918 | LR=2.38e-04
+Epoch 18: Train Loss=0.5608 Acc=71.58%, Val Loss=0.5807 Acc=69.72%, AUC=0.7915 | LR=2.36e-04
+Epoch 19: Train Loss=0.5584 Acc=72.07%, Val Loss=0.5594 Acc=71.47%, AUC=0.7916 | LR=2.34e-04
+Epoch 20: Train Loss=0.5594 Acc=71.64%, Val Loss=0.5644 Acc=70.98%, AUC=0.7927 | LR=2.32e-04
+Epoch 21: Train Loss=0.5579 Acc=72.00%, Val Loss=0.5594 Acc=70.44%, AUC=0.7918 | LR=2.30e-04
+Epoch 22: Train Loss=0.5574 Acc=71.72%, Val Loss=0.5578 Acc=71.53%, AUC=0.7937 | LR=2.28e-04
+Epoch 23: Train Loss=0.5559 Acc=72.01%, Val Loss=0.5553 Acc=71.53%, AUC=0.7958 | LR=2.25e-04
+Epoch 24: Train Loss=0.5560 Acc=71.97%, Val Loss=0.5567 Acc=71.36%, AUC=0.7954 | LR=2.23e-04
+Epoch 25: Train Loss=0.5531 Acc=72.33%, Val Loss=0.5577 Acc=71.24%, AUC=0.7934 | LR=2.20e-04
+Epoch 26: Train Loss=0.5541 Acc=72.00%, Val Loss=0.5541 Acc=71.47%, AUC=0.7967 | LR=2.18e-04
+Epoch 27: Train Loss=0.5532 Acc=72.24%, Val Loss=0.5511 Acc=71.96%, AUC=0.7970 | LR=2.15e-04
+Epoch 28: Train Loss=0.5513 Acc=72.47%, Val Loss=0.5496 Acc=72.06%, AUC=0.7990 | LR=2.12e-04
+Epoch 29: Train Loss=0.5520 Acc=72.76%, Val Loss=0.5568 Acc=71.17%, AUC=0.7953 | LR=2.09e-04
+Epoch 30: Train Loss=0.5509 Acc=72.37%, Val Loss=0.5527 Acc=71.30%, AUC=0.8015 | LR=2.06e-04
+Epoch 31: Train Loss=0.5483 Acc=72.76%, Val Loss=0.5480 Acc=72.12%, AUC=0.8014 | LR=2.03e-04
+Epoch 32: Train Loss=0.5463 Acc=73.03%, Val Loss=0.5529 Acc=71.52%, AUC=0.8000 | LR=2.00e-04
+Epoch 33: Train Loss=0.5491 Acc=72.61%, Val Loss=0.5605 Acc=72.47%, AUC=0.7988 | LR=1.97e-04
+Epoch 34: Train Loss=0.5457 Acc=73.16%, Val Loss=0.5539 Acc=71.79%, AUC=0.8008 | LR=1.93e-04
+Epoch 35: Train Loss=0.5434 Acc=72.78%, Val Loss=0.5482 Acc=72.70%, AUC=0.8025 | LR=1.90e-04
+Epoch 36: Train Loss=0.5428 Acc=73.21%, Val Loss=0.5476 Acc=72.51%, AUC=0.8027 | LR=1.86e-04
+Epoch 37: Train Loss=0.5420 Acc=73.53%, Val Loss=0.5501 Acc=71.56%, AUC=0.8021 | LR=1.83e-04
+Epoch 38: Train Loss=0.5397 Acc=73.38%, Val Loss=0.5460 Acc=72.77%, AUC=0.8036 | LR=1.79e-04
+Epoch 39: Train Loss=0.5406 Acc=73.67%, Val Loss=0.5480 Acc=72.27%, AUC=0.8004 | LR=1.76e-04
+Epoch 40: Train Loss=0.5395 Acc=73.44%, Val Loss=0.5473 Acc=72.86%, AUC=0.8043 | LR=1.72e-04
+Epoch 41: Train Loss=0.5381 Acc=73.49%, Val Loss=0.5479 Acc=72.09%, AUC=0.8062 | LR=1.68e-04
+Epoch 42: Train Loss=0.5377 Acc=73.82%, Val Loss=0.5424 Acc=72.70%, AUC=0.8087 | LR=1.65e-04
+Epoch 43: Train Loss=0.5357 Acc=73.86%, Val Loss=0.5443 Acc=72.52%, AUC=0.8068 | LR=1.61e-04
+Epoch 44: Train Loss=0.5343 Acc=73.85%, Val Loss=0.5411 Acc=73.22%, AUC=0.8074 | LR=1.57e-04
+Epoch 45: Train Loss=0.5323 Acc=73.99%, Val Loss=0.5402 Acc=73.07%, AUC=0.8088 | LR=1.53e-04
+Epoch 46: Train Loss=0.5301 Acc=73.88%, Val Loss=0.5419 Acc=73.14%, AUC=0.8090 | LR=1.49e-04
+Epoch 47: Train Loss=0.5299 Acc=74.36%, Val Loss=0.5426 Acc=73.17%, AUC=0.8078 | LR=1.45e-04
+Epoch 48: Train Loss=0.5278 Acc=74.51%, Val Loss=0.5442 Acc=72.73%, AUC=0.8087 | LR=1.41e-04
+Epoch 49: Train Loss=0.5295 Acc=74.44%, Val Loss=0.5443 Acc=72.83%, AUC=0.8097 | LR=1.37e-04
+Epoch 50: Train Loss=0.5253 Acc=74.54%, Val Loss=0.5516 Acc=72.58%, AUC=0.8067 | LR=1.33e-04
+Epoch 51: Train Loss=0.5252 Acc=74.62%, Val Loss=0.5465 Acc=72.64%, AUC=0.8071 | LR=1.29e-04
+Epoch 52: Train Loss=0.5204 Acc=75.22%, Val Loss=0.5424 Acc=72.93%, AUC=0.8076 | LR=1.26e-04
+Epoch 53: Train Loss=0.5217 Acc=75.11%, Val Loss=0.5485 Acc=72.91%, AUC=0.8083 | LR=1.22e-04
+Epoch 54: Train Loss=0.5291 Acc=74.47%, Val Loss=0.5430 Acc=72.81%, AUC=0.8054 | LR=1.18e-04
+Epoch 55: Train Loss=0.5260 Acc=74.62%, Val Loss=0.5439 Acc=72.99%, AUC=0.8058 | LR=1.14e-04
+Epoch 56: Train Loss=0.5254 Acc=74.65%, Val Loss=0.5423 Acc=72.90%, AUC=0.8058 | LR=1.10e-04
+Epoch 57: Train Loss=0.5238 Acc=74.82%, Val Loss=0.5464 Acc=73.01%, AUC=0.8064 | LR=1.06e-04
+Epoch 58: Train Loss=0.5229 Acc=75.08%, Val Loss=0.5458 Acc=72.99%, AUC=0.8063 | LR=1.02e-04
+Epoch 59: Train Loss=0.5218 Acc=75.00%, Val Loss=0.5449 Acc=72.83%, AUC=0.8075 | LR=9.80e-05
+Epoch 60: Train Loss=0.5188 Acc=75.46%, Val Loss=0.5448 Acc=72.86%, AUC=0.8058 | LR=9.42e-05
+Epoch 61: Train Loss=0.5181 Acc=75.28%, Val Loss=0.5464 Acc=72.41%, AUC=0.8055 | LR=9.04e-05
+Epoch 62: Train Loss=0.5149 Acc=75.75%, Val Loss=0.5458 Acc=72.64%, AUC=0.8056 | LR=8.66e-05
+Epoch 63: Train Loss=0.5134 Acc=76.05%, Val Loss=0.5469 Acc=72.58%, AUC=0.8062 | LR=8.29e-05
+Epoch 64: Train Loss=0.5113 Acc=75.88%, Val Loss=0.5489 Acc=72.80%, AUC=0.8063 | LR=7.93e-05
+Epoch 65: Train Loss=0.5082 Acc=76.10%, Val Loss=0.5547 Acc=72.65%, AUC=0.8064 | LR=7.56e-05
+Epoch 66: Train Loss=0.5071 Acc=76.67%, Val Loss=0.5500 Acc=72.90%, AUC=0.8047 | LR=7.21e-05
+Epoch 67: Train Loss=0.5047 Acc=76.82%, Val Loss=0.5504 Acc=72.81%, AUC=0.8063 | LR=6.86e-05
+Epoch 68: Train Loss=0.5029 Acc=77.08%, Val Loss=0.5522 Acc=72.54%, AUC=0.8029 | LR=6.51e-05
+Epoch 69: Train Loss=0.4997 Acc=77.46%, Val Loss=0.5617 Acc=71.82%, AUC=0.8028 | LR=6.17e-05
+Epoch 70: Train Loss=0.4963 Acc=77.78%, Val Loss=0.5545 Acc=72.83%, AUC=0.8034 | LR=5.84e-05
+Early stopping at ep 70, best=73.01%
+
+Dataset: human_nontata_promoters, BS=64, SAM=True(rho=0.01), VAT=True(weight=0.05)
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Train: 27097, Val: 9034
+Loaded. Missing: 0, Unexpected: 0
+Training: SAM=True, VAT=True, BS=64, GA=2, LR=0.0005
+Epoch 1: Train Loss=0.5475 Acc=72.76%, Val Loss=0.4909 Acc=76.50%, AUC=0.8437 | LR=1.00e-04
+Epoch 2: Train Loss=0.4815 Acc=78.74%, Val Loss=0.4678 Acc=79.06%, AUC=0.8597 | LR=1.75e-04
+Epoch 3: Train Loss=0.4664 Acc=79.89%, Val Loss=0.4635 Acc=80.43%, AUC=0.8690 | LR=2.50e-04
+Epoch 4: Train Loss=0.4572 Acc=80.31%, Val Loss=0.4597 Acc=80.13%, AUC=0.8740 | LR=2.50e-04
+Epoch 5: Train Loss=0.4440 Acc=81.24%, Val Loss=0.4369 Acc=81.61%, AUC=0.8830 | LR=2.50e-04
+Epoch 6: Train Loss=0.4406 Acc=81.34%, Val Loss=0.4259 Acc=81.55%, AUC=0.8810 | LR=2.49e-04
+Epoch 7: Train Loss=0.4340 Acc=81.79%, Val Loss=0.4124 Acc=82.03%, AUC=0.8884 | LR=2.49e-04
+Epoch 8: Train Loss=0.4286 Acc=82.01%, Val Loss=0.4259 Acc=81.10%, AUC=0.8909 | LR=2.48e-04
+Epoch 9: Train Loss=0.4250 Acc=82.03%, Val Loss=0.4308 Acc=80.96%, AUC=0.8874 | LR=2.48e-04
+Epoch 21: Train Loss=0.3830 Acc=84.74%, Val Loss=0.3689 Acc=85.03%, AUC=0.9149 | LR=2.30e-04
+Epoch 22: Train Loss=0.3778 Acc=85.21%, Val Loss=0.3599 Acc=85.22%, AUC=0.9201 | LR=2.28e-04
+Epoch 23: Train Loss=0.3740 Acc=85.18%, Val Loss=0.3552 Acc=85.48%, AUC=0.9211 | LR=2.25e-04
+Epoch 24: Train Loss=0.3698 Acc=85.67%, Val Loss=0.3633 Acc=84.72%, AUC=0.9194 | LR=2.23e-04
+Epoch 25: Train Loss=0.3671 Acc=85.97%, Val Loss=0.3651 Acc=84.55%, AUC=0.9249 | LR=2.20e-04
+Epoch 26: Train Loss=0.3655 Acc=85.83%, Val Loss=0.3522 Acc=85.53%, AUC=0.9244 | LR=2.18e-04
+Epoch 27: Train Loss=0.3617 Acc=86.31%, Val Loss=0.3572 Acc=85.01%, AUC=0.9254 | LR=2.15e-04
+Epoch 28: Train Loss=0.3557 Acc=86.90%, Val Loss=0.3522 Acc=85.34%, AUC=0.9234 | LR=2.12e-04
+Epoch 29: Train Loss=0.3552 Acc=86.78%, Val Loss=0.3403 Acc=86.48%, AUC=0.9284 | LR=2.09e-04
+Epoch 30: Train Loss=0.3530 Acc=86.83%, Val Loss=0.3478 Acc=85.98%, AUC=0.9281 | LR=2.06e-04
+Epoch 31: Train Loss=0.3438 Acc=87.47%, Val Loss=0.3351 Acc=86.33%, AUC=0.9297 | LR=2.03e-04
+Epoch 32: Train Loss=0.3347 Acc=88.14%, Val Loss=0.3353 Acc=86.60%, AUC=0.9323 | LR=2.00e-04
+Epoch 33: Train Loss=0.3329 Acc=88.24%, Val Loss=0.3235 Acc=87.28%, AUC=0.9357 | LR=1.97e-04
+Epoch 34: Train Loss=0.3305 Acc=88.47%, Val Loss=0.3221 Acc=87.27%, AUC=0.9359 | LR=1.93e-04
+Epoch 35: Train Loss=0.3252 Acc=88.94%, Val Loss=0.3139 Acc=87.90%, AUC=0.9393 | LR=1.90e-04
+Epoch 36: Train Loss=0.3198 Acc=89.24%, Val Loss=0.3138 Acc=88.02%, AUC=0.9403 | LR=1.86e-04
+Epoch 37: Train Loss=0.3180 Acc=89.55%, Val Loss=0.3237 Acc=87.40%, AUC=0.9389 | LR=1.83e-04
+Epoch 38: Train Loss=0.3090 Acc=90.08%, Val Loss=0.3112 Acc=88.26%, AUC=0.9422 | LR=1.79e-04
+Epoch 39: Train Loss=0.3008 Acc=90.53%, Val Loss=0.3009 Acc=88.80%, AUC=0.9456 | LR=1.76e-04
+Epoch 40: Train Loss=0.2991 Acc=90.87%, Val Loss=0.2947 Acc=89.17%, AUC=0.9487 | LR=1.72e-04
+Epoch 41: Train Loss=0.2915 Acc=91.39%, Val Loss=0.2992 Acc=88.85%, AUC=0.9476 | LR=1.68e-04
+Epoch 42: Train Loss=0.2880 Acc=91.58%, Val Loss=0.2805 Acc=89.90%, AUC=0.9533 | LR=1.65e-04
+Epoch 43: Train Loss=0.2819 Acc=91.99%, Val Loss=0.2894 Acc=89.03%, AUC=0.9523 | LR=1.61e-04
+Epoch 44: Train Loss=0.2764 Acc=92.32%, Val Loss=0.2771 Acc=90.12%, AUC=0.9554 | LR=1.57e-04
+Epoch 45: Train Loss=0.2745 Acc=92.63%, Val Loss=0.2853 Acc=89.84%, AUC=0.9532 | LR=1.53e-04
+Epoch 46: Train Loss=0.2664 Acc=93.03%, Val Loss=0.2799 Acc=89.86%, AUC=0.9545 | LR=1.49e-04
+Epoch 47: Train Loss=0.2585 Acc=93.49%, Val Loss=0.2717 Acc=90.41%, AUC=0.9602 | LR=1.45e-04
+Epoch 48: Train Loss=0.2558 Acc=93.50%, Val Loss=0.2609 Acc=90.89%, AUC=0.9607 | LR=1.41e-04
+Epoch 49: Train Loss=0.2520 Acc=93.85%, Val Loss=0.2533 Acc=91.28%, AUC=0.9638 | LR=1.37e-04
+Epoch 50: Train Loss=0.2441 Acc=94.31%, Val Loss=0.2677 Acc=91.00%, AUC=0.9622 | LR=1.33e-04
+Epoch 51: Train Loss=0.2388 Acc=94.60%, Val Loss=0.2612 Acc=91.00%, AUC=0.9628 | LR=1.29e-04
+Epoch 52: Train Loss=0.2326 Acc=94.95%, Val Loss=0.2536 Acc=91.78%, AUC=0.9651 | LR=1.26e-04
+Epoch 53: Train Loss=0.2257 Acc=95.30%, Val Loss=0.2540 Acc=91.41%, AUC=0.9658 | LR=1.22e-04
+Epoch 54: Train Loss=0.2271 Acc=95.47%, Val Loss=0.2495 Acc=91.31%, AUC=0.9671 | LR=1.18e-04
+Epoch 55: Train Loss=0.2212 Acc=95.68%, Val Loss=0.2488 Acc=91.68%, AUC=0.9678 | LR=1.14e-04
+Epoch 56: Train Loss=0.2144 Acc=95.96%, Val Loss=0.2472 Acc=91.63%, AUC=0.9689 | LR=1.10e-04
+Epoch 57: Train Loss=0.2139 Acc=95.98%, Val Loss=0.2452 Acc=91.66%, AUC=0.9691 | LR=1.06e-04
+Epoch 58: Train Loss=0.2046 Acc=96.53%, Val Loss=0.2369 Acc=92.61%, AUC=0.9709 | LR=1.02e-04
+Epoch 59: Train Loss=0.2048 Acc=96.61%, Val Loss=0.2353 Acc=92.61%, AUC=0.9713 | LR=9.80e-05
+Epoch 60: Train Loss=0.2024 Acc=96.59%, Val Loss=0.2355 Acc=92.53%, AUC=0.9726 | LR=9.42e-05
+Epoch 61: Train Loss=0.1998 Acc=96.81%, Val Loss=0.2360 Acc=92.61%, AUC=0.9718 | LR=9.04e-05
+Epoch 62: Train Loss=0.1970 Acc=96.99%, Val Loss=0.2358 Acc=92.69%, AUC=0.9733 | LR=8.66e-05
+Epoch 63: Train Loss=0.1937 Acc=97.07%, Val Loss=0.2397 Acc=92.61%, AUC=0.9729 | LR=8.29e-05
+Epoch 64: Train Loss=0.1896 Acc=97.30%, Val Loss=0.2273 Acc=92.86%, AUC=0.9732 | LR=7.93e-05
+Epoch 65: Train Loss=0.1852 Acc=97.45%, Val Loss=0.2306 Acc=93.02%, AUC=0.9732 | LR=7.56e-05
+Epoch 66: Train Loss=0.1826 Acc=97.62%, Val Loss=0.2319 Acc=92.78%, AUC=0.9734 | LR=7.21e-05
+Epoch 67: Train Loss=0.1802 Acc=97.66%, Val Loss=0.2255 Acc=93.09%, AUC=0.9745 | LR=6.86e-05
+Epoch 68: Train Loss=0.1770 Acc=97.83%, Val Loss=0.2306 Acc=93.30%, AUC=0.9765 | LR=6.51e-05
+Epoch 69: Train Loss=0.1742 Acc=98.13%, Val Loss=0.2358 Acc=93.26%, AUC=0.9747 | LR=6.17e-05
+Epoch 70: Train Loss=0.1740 Acc=98.05%, Val Loss=0.2311 Acc=93.13%, AUC=0.9755 | LR=5.84e-05
+Epoch 71: Train Loss=0.1696 Acc=98.19%, Val Loss=0.2226 Acc=93.26%, AUC=0.9774 | LR=5.52e-05
+Epoch 61: Train Loss=0.1865 Acc=97.35%, Val Loss=0.2242 Acc=93.20%, AUC=0.9750 | LR=9.04e-05
+Epoch 62: Train Loss=0.1852 Acc=97.55%, Val Loss=0.2252 Acc=93.34%, AUC=0.9762 | LR=8.66e-05
+Epoch 63: Train Loss=0.1843 Acc=97.57%, Val Loss=0.2192 Acc=93.36%, AUC=0.9754 | LR=8.29e-05
+Epoch 64: Train Loss=0.1789 Acc=97.96%, Val Loss=0.2499 Acc=92.66%, AUC=0.9751 | LR=7.93e-05
+Epoch 65: Train Loss=0.1750 Acc=97.92%, Val Loss=0.2211 Acc=93.55%, AUC=0.9759 | LR=7.56e-05
+Epoch 66: Train Loss=0.1738 Acc=97.92%, Val Loss=0.2126 Acc=93.69%, AUC=0.9777 | LR=7.21e-05
+Epoch 67: Train Loss=0.1707 Acc=98.13%, Val Loss=0.2264 Acc=93.58%, AUC=0.9779 | LR=6.86e-05
+Epoch 68: Train Loss=0.1654 Acc=98.28%, Val Loss=0.2274 Acc=93.57%, AUC=0.9782 | LR=6.51e-05
+Epoch 69: Train Loss=0.1640 Acc=98.39%, Val Loss=0.2349 Acc=93.17%, AUC=0.9773 | LR=6.17e-05
+Epoch 70: Train Loss=0.1653 Acc=98.31%, Val Loss=0.2135 Acc=93.80%, AUC=0.9796 | LR=5.84e-05
+Epoch 71: Train Loss=0.1662 Acc=98.46%, Val Loss=0.2248 Acc=93.52%, AUC=0.9788 | LR=5.52e-05
+Epoch 72: Train Loss=0.1575 Acc=98.65%, Val Loss=0.2183 Acc=93.72%, AUC=0.9792 | LR=5.20e-05
+Epoch 73: Train Loss=0.1554 Acc=98.77%, Val Loss=0.2317 Acc=93.57%, AUC=0.9793 | LR=4.89e-05
+Epoch 74: Train Loss=0.1558 Acc=98.84%, Val Loss=0.2202 Acc=93.78%, AUC=0.9797 | LR=4.59e-05
+Epoch 75: Train Loss=0.1529 Acc=98.86%, Val Loss=0.2305 Acc=93.90%, AUC=0.9784 | LR=4.30e-05
+Epoch 76: Train Loss=0.1524 Acc=98.85%, Val Loss=0.2138 Acc=94.16%, AUC=0.9807 | LR=4.02e-05
+Epoch 77: Train Loss=0.1478 Acc=98.98%, Val Loss=0.2060 Acc=94.42%, AUC=0.9809 | LR=3.74e-05
+Epoch 78: Train Loss=0.1453 Acc=99.02%, Val Loss=0.2183 Acc=93.97%, AUC=0.9807 | LR=3.48e-05
+Epoch 79: Train Loss=0.1457 Acc=99.17%, Val Loss=0.2084 Acc=94.34%, AUC=0.9817 | LR=3.23e-05
+Epoch 80: Train Loss=0.1453 Acc=99.05%, Val Loss=0.2324 Acc=93.75%, AUC=0.9810 | LR=2.98e-05
+Epoch 81: Train Loss=0.1458 Acc=99.07%, Val Loss=0.2212 Acc=94.21%, AUC=0.9814 | LR=2.75e-05
+Epoch 82: Train Loss=0.1427 Acc=99.14%, Val Loss=0.2305 Acc=93.68%, AUC=0.9819 | LR=2.52e-05
+Epoch 83: Train Loss=0.1427 Acc=99.25%, Val Loss=0.2135 Acc=94.14%, AUC=0.9823 | LR=2.31e-05
+Epoch 84: Train Loss=0.1419 Acc=99.18%, Val Loss=0.2226 Acc=93.95%, AUC=0.9814 | LR=2.11e-05
+Epoch 85: Train Loss=0.1393 Acc=99.25%, Val Loss=0.2184 Acc=94.11%, AUC=0.9816 | LR=1.92e-05
+Epoch 86: Train Loss=0.1371 Acc=99.31%, Val Loss=0.2143 Acc=94.22%, AUC=0.9821 | LR=1.74e-05
+Epoch 87: Train Loss=0.1350 Acc=99.30%, Val Loss=0.2168 Acc=94.19%, AUC=0.9821 | LR=1.57e-05
+Epoch 88: Train Loss=0.1349 Acc=99.32%, Val Loss=0.2179 Acc=94.21%, AUC=0.9819 | LR=1.41e-05
+Epoch 89: Train Loss=0.1353 Acc=99.34%, Val Loss=0.2124 Acc=94.43%, AUC=0.9822 | LR=1.27e-05
+Epoch 90: Train Loss=0.1353 Acc=99.32%, Val Loss=0.2189 Acc=94.22%, AUC=0.9821 | LR=1.14e-05
+Epoch 91: Train Loss=0.1336 Acc=99.39%, Val Loss=0.2096 Acc=94.55%, AUC=0.9825 | LR=1.02e-05
+Epoch 92: Train Loss=0.1306 Acc=99.46%, Val Loss=0.2139 Acc=94.56%, AUC=0.9820 | LR=9.09e-06
+Epoch 93: Train Loss=0.1321 Acc=99.41%, Val Loss=0.2125 Acc=94.58%, AUC=0.9823 | LR=8.13e-06
+Epoch 94: Train Loss=0.1323 Acc=99.48%, Val Loss=0.2176 Acc=94.41%, AUC=0.9820 | LR=7.31e-06
+Epoch 95: Train Loss=0.1334 Acc=99.43%, Val Loss=0.2146 Acc=94.43%, AUC=0.9822 | LR=6.60e-06
+Epoch 96: Train Loss=0.1308 Acc=99.48%, Val Loss=0.2132 Acc=94.43%, AUC=0.9823 | LR=6.03e-06
+Epoch 97: Train Loss=0.1316 Acc=99.49%, Val Loss=0.2146 Acc=94.47%, AUC=0.9823 | LR=5.58e-06
+Epoch 98: Train Loss=0.1326 Acc=99.43%, Val Loss=0.2149 Acc=94.43%, AUC=0.9822 | LR=5.26e-06
+Epoch 99: Train Loss=0.1303 Acc=99.49%, Val Loss=0.2125 Acc=94.52%, AUC=0.9821 | LR=5.06e-06
+Epoch 100: Train Loss=0.1322 Acc=99.47%, Val Loss=0.2107 Acc=94.58%, AUC=0.9822 | LR=5.00e-06
+
+BENCHMARK SUMMARY
+human_enhancers_cohn: Best Val Acc=73.01%, Test Acc=72.83%
+human_nontata_promoters: Best Val Acc=94.58%, Test Acc=94.58%
+Results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/checkpoints/benchmark_v7/benchmark_results.json
