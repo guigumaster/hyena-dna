@@ -1,0 +1,59 @@
+I'll start by analyzing the project structure, previous run logs, and understanding the codebase before making improvementsLet me read the full log and the key source filesNow I can see the two critical bugs. Let me read the source files to understand them fully.
+
+Now let me read the benchmark file and look at the training performance section of the log more carefully.
+
+Now I have a complete understanding of the two critical bugs. Let me also check the baseline and training logs for contextNow I have a complete picture. Let me implement all fixes:
+
+**Bugs found:**
+1. **Bug 1 (TTA crash)**: `tta_predict()` with `n_tta=0` → empty `all_logits` list → `torch.stack` crashes
+2. **Bug 2 (SGDR crash)**: `CosineAnnealingWarmRestarts` with `T_0=0` → ValueError
+3. **Code quality**: Duplicate imports in `train_finetune.py`
+4. **Memory**: No `torch.cuda.empty_cache()` between experiments
+
+Let me fix all issuesNow let me also add `torch.cuda.empty_cache()` at the start of training and fix the same bugs in `run_benchmark.py`Now fix the same bugs in `run_benchmark.py`
+
+I need to add `CosineAnnealingLR` import to `run_benchmark.py` since it's now used in the fallback pathNow let me fix the `run.sh` to address the issues found in the log:
+
+Let me verify the modified files are syntactically correctGood, both files compile. Now let me verify the key fixes are in place
+
+I see there are still duplicate imports in `train_finetune.py`. Let me fix that and check the TTA fix in `train_finetune.pyNow fix the duplicate imports in `train_finetune.py`Let me check if `total_steps` is defined twice nowAll fixes are verified. Now let me run the test to verify the code works
+
+The training is running successfully! Let me check the detailed progress
+
+
+
+The issue is that `PROJECT_ROOT` environment variable wasn't set in my test. Let me run with the correct pathThe training completed successfully with 2 epochs (quick test). Now let me verify the bug fixes work by testing the edge cases that previously crashedTest 1 passed! Now let me test the SGDR fixBoth critical bugs are fixed and verified. Let me now run the full run.sh in the backgroundThe full run.sh is executing successfully. Here's a summary of all changes made:
+
+---
+
+## 变更总结
+
+### 修复的 Bug
+
+| Bug | 现象 | 根因 | 修复 |
+|-----|------|------|------|
+| **Bug 1: TTA 崩溃** | `RuntimeError: stack expects a non-empty TensorList` | `tta_predict()` 在 `n_tta=0` 时 `all_logits` 列表为空 | 在 `tta_predict()` 开头添加 `if n_tta <= 0` 检查，直接返回原始预测（`train_finetune.py:283`，`run_benchmark.py:202`） |
+| **Bug 2: SGDR 崩溃** | `ValueError: Expected positive integer T_0, but got 0` | `CosineAnnealingWarmRestarts` 要求 `T_0 > 0` | 当 `sgdr_t0 <= 0` 时自动退化为普通 `CosineAnnealingLR`（`train_finetune.py:893`，`run_benchmark.py:503`） |
+
+### 改进的代码质量
+
+| 改进 | 文件 | 说明 |
+|------|------|------|
+| 删除重复导入 | `train_finetune.py` | 删除了第42-60行的重复 import 块和 TF32 设置 |
+| GPU 缓存清理 | `train_finetune.py:955,1103`，`run_benchmark.py:528` | 训练前后调用 `torch.cuda.empty_cache()` 防止内存碎片 |
+| 消融实验配置 | `run.sh` | 修复 Step 5c（无 TTA）移除 `--use_tta` 标志，避免与 `--n_tta 0` 冲突 |
+
+### 修改的文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `train_finetune.py` | 修复 TTA + SGDR bug，删除重复导入，添加 GPU 缓存清理 |
+| `run_benchmark.py` | 修复 TTA + SGDR bug，添加 GPU 缓存清理 |
+| `run_log/run.sh` | 修复 Step 5c 消融实验配置 |
+
+### 运行状态
+
+- 完整训练已在后台启动（PID: 370715）
+- 日志文件：`run_log/execute_log_new.log`
+- 各步骤日志：`run_log/train_*.log`
+- 训练包含 50 个 epoch，预计 Step 1 约需 3-4 分钟

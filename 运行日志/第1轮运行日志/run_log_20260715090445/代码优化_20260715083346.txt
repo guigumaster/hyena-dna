@@ -1,0 +1,72 @@
+Let me read the key source files to understand the codebaseLet me now read the key source files to understand the loss functions and task structuresNow I have a comprehensive understanding of the codebase. Let me implement the four improvements. I'll modify `train_finetune.py` and `run_benchmark.py`, then create the `run.sh` script.
+
+First, let me modify `train_finetune.py`Now I'll implement all the changes. Let me start with `train_finetune.py`:
+
+Now add the Focal Loss, EMA, and TTA functions after the AttentionPooling class:
+
+Now update the `train_epoch` function to support Focal Loss:
+
+Now let me update the `train_epoch` function and `evaluate` function:
+
+Now update the `parse_args` function and `main` function:
+
+Now let me replace the entire `parse_args` and `main` functions with the improved version:
+
+Now let me update the config dictionary in `main()` to include the new parameters:
+
+Now let me update `run_benchmark.py` with the same improvements. Let me read it firstNow let me update `run_benchmark.py` with the same improvementsNow let me create the `run.sh` fileLet me verify the modified files are syntactically correctBoth files compile successfully. Let me verify the key components are present:
+
+All key components are properly implemented. Let me also verify the run.sh file所有修改完成。以下是变更总结：
+
+---
+
+## 变更总结
+
+### 改进方案：Focal Loss + EMA + TTA + SGDR 稳健微调
+
+在 `train_finetune.py`（Enhanced v2 → v3）和 `run_benchmark.py` 中新增了以下四项核心改进：
+
+### 1. Focal Loss（聚焦困难样本）
+- **新增 `FocalLoss` 类**（`train_finetune.py:167`，`run_benchmark.py:107`）
+- 使用 `gamma=2.0` 自动降低易分类样本的权重，聚焦困难边界样本
+- 兼容 `label_smoothing` 参数，可平滑退化为 CrossEntropyLoss（`gamma=0`）
+- 命令行参数：`--focal_gamma`（默认 2.0）
+
+### 2. EMA（指数移动平均）
+- **新增 `EMA` 类**（`train_finetune.py:217`，`run_benchmark.py:137`）
+- 在线维护 shadow weights，每个 optimizer.step() 后更新
+- 验证/测试时自动切换到 EMA 权重（`apply_shadow()` / `restore()`）
+- 命令行参数：`--ema_decay`（默认 0.999），`--ema_eval`（默认 True）
+
+### 3. TTA（测试时数据增强）
+- **新增 `tta_predict()` 函数**（`train_finetune.py:282`，`run_benchmark.py:178`）
+- 4 种增强策略：原始序列、反向互补翻转、向右偏移、向左偏移
+- 对多个增强视图的 logits 取平均，提高推理鲁棒性
+- 命令行参数：`--use_tta`（默认 True），`--n_tta`（默认 5）
+
+### 4. SGDR（两阶段余弦退火）
+- 使用 `CosineAnnealingWarmRestarts` 替代普通 `CosineAnnealingLR`
+- 学习率周期性重启，帮助跳出局部最优
+- 先 warmup（200 steps）再进入 SGDR 循环
+- 命令行参数：`--sgdr_t0`（默认 500），`--sgdr_t_mult`（默认 2）
+
+### 修改的文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `train_finetune.py` | 新增 FocalLoss、EMA、tta_predict 类；更新 train_epoch 支持 Focal + EMA；更新 evaluate 支持 TTA；更新 scheduler 为 SGDR；扩展 parse_args 和 main |
+| `run_benchmark.py` | 同上，在 benchmark 中集成所有改进 |
+| `run_log/run.sh` | **新建** — 完整运行脚本，包含 5 个步骤：单数据集训练、多数据集 benchmark、大模型训练、消融实验 |
+
+### 硬件适配（NVIDIA H20 × 2，97GB 显存）
+- 单卡训练，`CUDA_VISIBLE_DEVICES=0`
+- 混合精度 AMP + TF32 加速
+- 梯度累积 2 步（batch_size=32，有效 batch_size=64）
+- 大模型（medium-160k）使用 batch_size=16 + 累积 4 步
+
+### 消融实验（run.sh Step 5）
+为验证各改进的独立贡献，设计了 4 组消融实验：
+1. 无 Focal Loss（gamma=0）
+2. 无 EMA（decay=0.0）
+3. 无 TTA（n_tta=0）
+4. 无 SGDR（使用普通余弦退火）

@@ -1,0 +1,37 @@
+Using device: cuda
+  GPU: NVIDIA H20
+  Total Memory: 102.1 GB
+  Free Memory: 29.5 GB
+Loading dataset: human_enhancers_cohn
+Data path: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/data/genomic_benchmark
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Train samples: 20843, Val samples: 6948, Test samples: 6948
+Number of classes: 2
+Creating model (hyenadna-tiny-1k: d_model=256, n_layer=2)...
+Loading pretrained weights from /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt
+Loaded weights. Loaded: 59, Missing: 0, Unexpected: 0
+  Smart-loaded (1):
+    backbone.embeddings.word_embeddings.weight: truncated vocab from 16 to 12
+  Skipped keys (4): ['lm_head.weight (not found in model)', 'train_torchmetrics.num_tokens.count (not found in model)', 'val_torchmetrics.num_tokens.count (not found in model)', 'test_torchmetrics.num_tokens.count (not found in model)']
+Total parameters: 1,717,015
+Trainable parameters: 1,717,015
+  Backbone: 1,650,324
+  Head (attention pool + classifier): 66,691
+Optimizer groups:
+  Backbone LR: 6.00e-05
+  Head LR: 3.00e-03
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/train_finetune.py", line 1106, in <module>
+    main()
+    ~~~~^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/train_finetune.py", line 914, in main
+    sgdr_scheduler = CosineAnnealingWarmRestarts(
+        optimizer,
+    ...<2 lines>...
+        eta_min=config['lr'] * 0.01,      # 最小学习率
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/optim/lr_scheduler.py", line 1783, in __init__
+    raise ValueError(f"Expected positive integer T_0, but got {T_0}")
+ValueError: Expected positive integer T_0, but got 0

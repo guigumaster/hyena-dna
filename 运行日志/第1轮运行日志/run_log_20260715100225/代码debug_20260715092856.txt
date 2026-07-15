@@ -1,0 +1,14 @@
+Now I have a clear understanding of the entire project. Let me implement the fixes and improvements.
+
+**Summary of issues and improvements:**
+1. **Bug**: `run.sh` line 82 has Python code `torch.cuda.empty_cache()` in bash
+2. **RC augmentation**: Currently just flips sequence instead of proper complement mapping
+3. **Missing Mixup augmentation**: Can improve generalization
+4. **Missing SWA (Stochastic Weight Averaging)**: Complementary to EMA
+5. **TTA can be more deterministic**
+6. **Hyperparameters can be tuned better**
+
+Let me start fixing:
+
+Good, the bash bug is fixed. Now let me improve `train_finetune.py` with better augmentations and techniques:
+

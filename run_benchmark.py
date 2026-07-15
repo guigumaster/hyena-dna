@@ -1,15 +1,12 @@
 #!/usr/bin/env python
 """
-HyenaDNA Benchmark Script (Enhanced v2)
-======================================
-Runs fine-tuning on multiple GenomicBenchmarks datasets using:
-  - hyenadna-tiny-1k model (d_model=256, n_layer=2)
-  - Attention pooling
-  - Layer-wise learning rates
-  - Label smoothing
-  - Early stopping
-  - Mixed precision training
-  - Test set evaluation
+HyenaDNA Benchmark Script (Enhanced v3) — 稳健微调
+===============================================
+在 v2 基础上新增：
+  - Focal Loss 聚焦困难样本
+  - EMA 指数移动平均模型权重
+  - TTA 测试时数据增强
+  - SGDR 两阶段余弦退火
 """
 
 import os
@@ -21,7 +18,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from torch.optim import AdamW
-from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
+from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR, CosineAnnealingWarmRestarts
 from torch.cuda.amp import GradScaler
 from torch.cuda.amp import autocast as amp_autocast
 from tqdm import tqdm
@@ -29,10 +26,11 @@ import numpy as np
 from pathlib import Path
 import time
 import copy
+import random
 
 from standalone_hyenadna import HyenaDNAModel
 from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
-from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
+from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset, string_reverse_complement
 
 # Turn on TensorFloat32 for speed
 torch.backends.cuda.matmul.allow_tf32 = True
@@ -103,6 +101,120 @@ class SequenceClassifier(nn.Module):
         return logits
 
 
+# ============================================================================
+# Focal Loss
+# ============================================================================
+class FocalLoss(nn.Module):
+    """Focal Loss — 聚焦困难样本"""
+    def __init__(self, gamma=2.0, alpha=None, reduction='mean', label_smoothing=0.0):
+        super().__init__()
+        self.gamma = gamma
+        self.alpha = alpha
+        self.reduction = reduction
+        self.label_smoothing = label_smoothing
+
+    def forward(self, inputs, targets):
+        ce_loss = F.cross_entropy(inputs, targets, reduction='none', label_smoothing=self.label_smoothing)
+        pt = torch.exp(-ce_loss)
+        focal_weight = (1 - pt) ** self.gamma
+        if self.alpha is not None:
+            if isinstance(self.alpha, (float, int)):
+                alpha_t = self.alpha
+            else:
+                alpha_t = self.alpha.gather(0, targets)
+            focal_weight = focal_weight * alpha_t
+        loss = focal_weight * ce_loss
+        if self.reduction == 'mean':
+            return loss.mean()
+        elif self.reduction == 'sum':
+            return loss.sum()
+        return loss
+
+
+# ============================================================================
+# EMA — 指数移动平均
+# ============================================================================
+class EMA:
+    """Exponential Moving Average of model weights."""
+    def __init__(self, model, decay=0.999):
+        self.model = model
+        self.decay = decay
+        self.shadow = {}
+        self.backup = {}
+        for name, param in model.named_parameters():
+            if param.requires_grad:
+                self.shadow[name] = param.data.clone().detach()
+
+    def update(self):
+        with torch.no_grad():
+            for name, param in self.model.named_parameters():
+                if param.requires_grad:
+                    self.shadow[name] = (1.0 - self.decay) * param.data + self.decay * self.shadow[name]
+
+    def apply_shadow(self):
+        with torch.no_grad():
+            for name, param in self.model.named_parameters():
+                if param.requires_grad:
+                    self.backup[name] = param.data.clone().detach()
+                    param.data.copy_(self.shadow[name])
+
+    def restore(self):
+        with torch.no_grad():
+            for name, param in self.model.named_parameters():
+                if param.requires_grad:
+                    param.data.copy_(self.backup[name])
+        self.backup = {}
+
+    def state_dict(self):
+        return {name: self.shadow[name].clone() for name in self.shadow}
+
+    def load_state_dict(self, state_dict):
+        self.shadow = {name: state_dict[name].clone() for name in state_dict}
+
+
+# ============================================================================
+# TTA — 测试时数据增强
+# ============================================================================
+def tta_predict(model, input_ids, device, n_tta=5, shift_max=10):
+    """Test Time Augmentation with multiple views."""
+    model.eval()
+    batch_mode = input_ids.dim() == 2
+    if not batch_mode:
+        input_ids = input_ids.unsqueeze(0)
+    B, L = input_ids.shape
+    all_logits = []
+    with torch.no_grad():
+        for _ in range(n_tta):
+            x = input_ids.clone()
+            aug_type = random.randint(0, 3)
+            if aug_type == 0:
+                pass
+            elif aug_type == 1:
+                x = torch.flip(x, dims=[1])
+            elif aug_type == 2:
+                shift = random.randint(1, min(shift_max, L // 4))
+                x = torch.cat([torch.full((B, shift), 4, dtype=x.dtype, device=x.device), x[:, :-shift]], dim=1)
+            elif aug_type == 3:
+                shift = random.randint(1, min(shift_max, L // 4))
+                x = torch.cat([x[:, shift:], torch.full((B, shift), 4, dtype=x.dtype, device=x.device)], dim=1)
+            logits = model(x, attention_mask=None)
+            all_logits.append(logits)
+    if n_tta <= 0:
+        # 不使用 TTA，直接返回原始预测
+        logits = model(input_ids, attention_mask=None)
+        if not batch_mode:
+            logits = logits.squeeze(0)
+        return logits
+
+    avg_logits = torch.stack(all_logits, dim=0).mean(dim=0)
+    if not batch_mode:
+        avg_logits = avg_logits.squeeze(0)
+    return avg_logits
+
+
+# ============================================================================
+# Early Stopping
+# ============================================================================
 class EarlyStopping:
     """Early stopping with patience."""
     def __init__(self, patience=5, min_delta=0.001, mode='max', verbose=True):
@@ -192,13 +304,17 @@ def load_pretrained_weights(model, checkpoint_path, device='cuda'):
 
 
 def train_epoch(model, dataloader, optimizer, scheduler, device, label_smoothing=0.1, 
-                use_amp=True, scaler=None, gradient_accumulation_steps=1):
-    """Train for one epoch."""
+                use_amp=True, scaler=None, gradient_accumulation_steps=1,
+                focal_gamma=0.0, ema_model=None):
+    """Train for one epoch with Focal Loss and EMA support."""
     model.train()
     total_loss = 0
     correct = 0
     total = 0
-    loss_fn = nn.CrossEntropyLoss(label_smoothing=label_smoothing)
+    if focal_gamma > 0:
+        loss_fn = FocalLoss(gamma=focal_gamma, label_smoothing=label_smoothing)
+    else:
+        loss_fn = nn.CrossEntropyLoss(label_smoothing=label_smoothing)
     
     optimizer.zero_grad()
 
@@ -231,6 +347,8 @@ def train_epoch(model, dataloader, optimizer, scheduler, device, label_smoothing
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
                 optimizer.step()
             optimizer.zero_grad()
+            if ema_model is not None:
+                ema_model.update()
             if scheduler is not None:
                 scheduler.step()
 
@@ -242,8 +360,8 @@ def train_epoch(model, dataloader, optimizer, scheduler, device, label_smoothing
     return total_loss / len(dataloader), correct / total
 
 
-def evaluate(model, dataloader, device, use_amp=True):
-    """Evaluate model."""
+def evaluate(model, dataloader, device, use_amp=True, use_tta=False, n_tta=5):
+    """Evaluate model with optional TTA."""
     model.eval()
     total_loss = 0
     correct = 0
@@ -255,14 +373,15 @@ def evaluate(model, dataloader, device, use_amp=True):
             seq_ids = seq_ids.to(device, non_blocking=True)
             targets = targets.squeeze().to(device, non_blocking=True)
 
-            if use_amp:
+            if use_tta:
+                logits = tta_predict(model, seq_ids, device, n_tta=n_tta)
+            elif use_amp:
                 with amp_autocast():
                     logits = model(seq_ids)
-                    loss = loss_fn(logits, targets)
             else:
                 logits = model(seq_ids)
-                loss = loss_fn(logits, targets)
 
+            loss = loss_fn(logits, targets)
             total_loss += loss.item()
             preds = logits.argmax(dim=1)
             correct += (preds == targets).sum().item()
@@ -368,16 +487,31 @@ def run_dataset(dataset_info, pretrained_path, data_path, output_dir, device):
         {'params': head_params, 'lr': head_lr, 'weight_decay': 0.025},
     ], lr=lr, weight_decay=0.05, betas=(0.9, 0.999))
 
-    # Scheduler
+    # Focal Loss, EMA, TTA, SGDR 配置
+    focal_gamma = 2.0
+    ema_decay = 0.999
+    use_tta = True
+    n_tta = 5
+    sgdr_t0 = 500
+    sgdr_t_mult = 2
+
+    # Scheduler: Warmup + SGDR (若 sgdr_t0 <= 0 则退化为普通余弦退火)
     max_epochs = 30
     total_steps = len(train_loader) * max_epochs
     warmup_steps = 200
     warmup_scheduler = LinearLR(optimizer, start_factor=0.01, end_factor=1.0, total_iters=warmup_steps)
-    cosine_scheduler = CosineAnnealingLR(optimizer, T_max=max(1, total_steps - warmup_steps), eta_min=lr * 0.01)
-    scheduler = SequentialLR(optimizer, schedulers=[warmup_scheduler, cosine_scheduler], milestones=[warmup_steps])
+    if sgdr_t0 > 0:
+        sgdr_scheduler = CosineAnnealingWarmRestarts(optimizer, T_0=sgdr_t0, T_mult=sgdr_t_mult, eta_min=lr * 0.01)
+        scheduler = SequentialLR(optimizer, schedulers=[warmup_scheduler, sgdr_scheduler], milestones=[warmup_steps])
+    else:
+        cosine_scheduler = CosineAnnealingLR(optimizer, T_max=max(1, total_steps - warmup_steps), eta_min=lr * 0.01)
+        scheduler = SequentialLR(optimizer, schedulers=[warmup_scheduler, cosine_scheduler], milestones=[warmup_steps])
 
     # AMP
     scaler = GradScaler(enabled=True)
+
+    # EMA
+    ema_model = EMA(model=model, decay=ema_decay)
 
     # Early stopping
     early_stopping = EarlyStopping(patience=5, min_delta=0.001, mode='max', verbose=False)
@@ -387,11 +521,29 @@ def run_dataset(dataset_info, pretrained_path, data_path, output_dir, device):
     results = []
     start_time = time.time()
 
+    print(f"  Config: focal_gamma={focal_gamma}, ema_decay={ema_decay}, TTA={use_tta}, SGDR T_0={sgdr_t0}")
+
+    # Clean GPU cache before training
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
     for epoch in range(1, max_epochs + 1):
-        train_loss, train_acc = train_epoch(model, train_loader, optimizer, scheduler, device, 
-                                            label_smoothing=0.1, use_amp=True, scaler=scaler,
-                                            gradient_accumulation_steps=2)
-        val_loss, val_acc = evaluate(model, val_loader, device, use_amp=True)
+        train_loss, train_acc = train_epoch(
+            model, train_loader, optimizer, scheduler, device, 
+            label_smoothing=0.1, use_amp=True, scaler=scaler,
+            gradient_accumulation_steps=2,
+            focal_gamma=focal_gamma, ema_model=ema_model,
+        )
+
+        # 切换到 EMA 权重进行验证
+        if ema_model is not None:
+            ema_model.apply_shadow()
+
+        val_loss, val_acc = evaluate(model, val_loader, device, use_amp=True, use_tta=use_tta, n_tta=n_tta)
+
+        # 恢复原始权重
+        if ema_model is not None:
+            ema_model.restore()
 
         print(f"  Epoch {epoch}: Train Acc={train_acc * 100:.2f}%, Val Acc={val_acc * 100:.2f}%")
 
@@ -410,8 +562,10 @@ def run_dataset(dataset_info, pretrained_path, data_path, output_dir, device):
             best_val_acc = early_stopping.best_score
             break
 
-    # Final evaluation on test set
-    test_loss, test_acc = evaluate(model, test_loader, device, use_amp=True)
+    # Final evaluation on test set with EMA + TTA
+    ema_model.apply_shadow()
+    test_loss, test_acc = evaluate(model, test_loader, device, use_amp=True, use_tta=use_tta, n_tta=n_tta)
+    ema_model.restore()
 
     elapsed_time = time.time() - start_time
 
@@ -432,6 +586,12 @@ def run_dataset(dataset_info, pretrained_path, data_path, output_dir, device):
         'd_model': d_model,
         'n_layer': n_layer,
         'total_params': total_params,
+        'focal_gamma': focal_gamma,
+        'ema_decay': ema_decay,
+        'use_tta': use_tta,
+        'n_tta': n_tta,
+        'sgdr_t0': sgdr_t0,
+        'sgdr_t_mult': sgdr_t_mult,
         'results': results,
     }
 

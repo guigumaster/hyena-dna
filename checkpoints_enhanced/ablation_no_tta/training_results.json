@@ -1,0 +1,157 @@
+{
+  "config": {
+    "d_model": 256,
+    "n_layer": 2,
+    "d_inner": 1024,
+    "vocab_size": 12,
+    "layer": {
+      "_name_": "hyena",
+      "emb_dim": 5,
+      "filter_order": 64,
+      "local_order": 3,
+      "l_max": 1026,
+      "modulate": true,
+      "w": 10,
+      "d_model": 256
+    },
+    "max_epochs": 50,
+    "batch_size": 32,
+    "lr": 0.0006,
+    "head_lr": 0.003,
+    "weight_decay": 0.05,
+    "warmup_steps": 200,
+    "max_length": 500,
+    "label_smoothing": 0.1,
+    "backbone_lr_mult": 0.1,
+    "gradient_accumulation": 2,
+    "use_amp": true,
+    "rc_aug": true,
+    "focal_gamma": 2.0,
+    "ema_decay": 0.999,
+    "ema_eval": true,
+    "use_tta": true,
+    "n_tta": 0,
+    "sgdr_t0": 500,
+    "sgdr_t_mult": 2,
+    "early_stop_patience": 5,
+    "early_stop_min_delta": 0.001,
+    "dropout": 0.2,
+    "dataset_name": "human_enhancers_cohn",
+    "data_path": "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/data/genomic_benchmark",
+    "pretrained_path": "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt",
+    "output_dir": "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/checkpoints_enhanced/ablation_no_tta"
+  },
+  "results": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1527397516662807,
+      "train_acc": 0.672187019969278,
+      "val_loss": 0.6644015973861065,
+      "val_acc": 0.5895221646516984,
+      "time_min": 0.1611630400021871
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.14055416775372354,
+      "train_acc": 0.7147657450076805,
+      "val_loss": 0.6160755179343967,
+      "val_acc": 0.7102763385146805,
+      "time_min": 0.30997194051742555
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.14014234164938583,
+      "train_acc": 0.72215821812596,
+      "val_loss": 0.594197658770675,
+      "val_acc": 0.7215025906735751,
+      "time_min": 0.4601678490638733
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.13523823794223563,
+      "train_acc": 0.7362231182795699,
+      "val_loss": 0.5795615818522392,
+      "val_acc": 0.7258203799654577,
+      "time_min": 0.6108652631441752
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.12826337743144248,
+      "train_acc": 0.7566724270353302,
+      "val_loss": 0.5673666716715612,
+      "val_acc": 0.7320092112838227,
+      "time_min": 0.7635327299435933
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.13113460005382604,
+      "train_acc": 0.7491839477726574,
+      "val_loss": 0.5625562976806535,
+      "val_acc": 0.7348877374784111,
+      "time_min": 0.9165735801060995
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.13042117005211235,
+      "train_acc": 0.7564324116743472,
+      "val_loss": 0.5591640729422963,
+      "val_acc": 0.7384858952216465,
+      "time_min": 1.065193029244741
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.1249039090265693,
+      "train_acc": 0.7644489247311828,
+      "val_loss": 0.552877568050262,
+      "val_acc": 0.7371905584340818,
+      "time_min": 1.2151252627372742
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.12006826149428496,
+      "train_acc": 0.7790418586789555,
+      "val_loss": 0.5479029455316176,
+      "val_acc": 0.7351755900978699,
+      "time_min": 1.363700258731842
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.11253873439085099,
+      "train_acc": 0.79857910906298,
+      "val_loss": 0.5428065485363707,
+      "val_acc": 0.7331606217616581,
+      "time_min": 1.5114403168360393
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.11099185197744318,
+      "train_acc": 0.8008832565284179,
+      "val_loss": 0.5406196388082767,
+      "val_acc": 0.7335924006908463,
+      "time_min": 1.6608170787493388
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.11548139917136338,
+      "train_acc": 0.7918106758832565,
+      "val_loss": 0.54078724023399,
+      "val_acc": 0.732153137593552,
+      "time_min": 1.809537422657013
+    }
+  ],
+  "best_val_acc": 0.7384858952216465,
+  "final_val_acc": 0.7384858952216465,
+  "test_acc": 0.7384858952216465,
+  "test_loss": 0.5591640729422963,
+  "total_time_min": 1.8095587293306987,
+  "total_params": 1717015,
+  "trainable_params": 1717015,
+  "backbone_params": 1650324,
+  "head_params": 66691,
+  "focal_gamma": 2.0,
+  "ema_decay": 0.999,
+  "use_tta": true,
+  "n_tta": 0,
+  "sgdr_t0": 500,
+  "sgdr_t_mult": 2
+}

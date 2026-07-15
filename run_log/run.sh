@@ -1,233 +1,289 @@
 #!/bin/bash
-# ============================================================================
-# HyenaDNA Enhanced Training Pipeline
-# ============================================================================
-# Description:
-#   - Uses available pretrained model: hyenadna-tiny-1k-seqlen-d256
-#   - Learnable Attention Pooling (replaces mean pooling)
-#   - Layer-wise learning rates (backbone low, head high)
-#   - Label smoothing, early stopping, cosine LR with warmup
-#   - Mixed precision (AMP) training
-#   - Gradient accumulation
-#   - Proper train/val/test evaluation
-# ============================================================================
-
-# Don't exit on error to allow pipeline to continue
-set +e
-set -x  # Print commands
-
-# ============================================================================
-# 0. Environment Setup
-# ============================================================================
-export CUDA_VISIBLE_DEVICES=0
-export PYTHONUNBUFFERED=1
-export OMP_NUM_THREADS=8
-
+# =============================================================================
+# HyenaDNA 稳健微调 — 运行脚本 (Focal Loss + EMA + TTA + SGDR)
+# =============================================================================
 # 项目根目录（绝对路径）
-PROJECT_ROOT="/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna"
-MODEL_DIR="${PROJECT_ROOT}/models"
-DATA_DIR="${PROJECT_ROOT}/data"
-CHECKPOINT_DIR="${PROJECT_ROOT}/checkpoints_enhanced"
-LOGS_DIR="${PROJECT_ROOT}/run_log"
+export PROJECT_ROOT="/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna"
 
-# 创建目录
-mkdir -p "${MODEL_DIR}/hyenadna-tiny-1k-seqlen-d256"
-mkdir -p "${DATA_DIR}/genomic_benchmark"
-mkdir -p "${CHECKPOINT_DIR}"
-mkdir -p "${LOGS_DIR}"
+# 日志目录
+LOG_DIR="${PROJECT_ROOT}/run_log"
+mkdir -p "${LOG_DIR}"
 
-# ============================================================================
-# 1. Hardware Information
-# ============================================================================
-echo "===== Hardware Information ====="
-nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv,noheader
-echo "GPU Memory:"
-nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits
-echo "================================"
+# 预训练模型路径
+TINY_CKPT="${PROJECT_ROOT}/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt"
+MEDIUM_CKPT="${PROJECT_ROOT}/models/hyenadna-medium-160k-seqlen/weights.ckpt"
+
+# 数据路径
+DATA_PATH="${PROJECT_ROOT}/data/genomic_benchmark"
+
+# GPU 配置
+export CUDA_VISIBLE_DEVICES=0  # 单卡训练（H20 97GB 显存）
+NUM_GPUS=1
 
 # ============================================================================
-# 2. Verify Pretrained Model
+# 系统环境检测
 # ============================================================================
-echo ""
-echo "===== Step 1: Verify pretrained model ====="
-
-if [ -f "${MODEL_DIR}/hyenadna-tiny-1k-seqlen-d256/weights.ckpt" ]; then
-    echo "Model weights found at ${MODEL_DIR}/hyenadna-tiny-1k-seqlen-d256/weights.ckpt"
-    echo "Model size:"
-    ls -lh "${MODEL_DIR}/hyenadna-tiny-1k-seqlen-d256/weights.ckpt"
-else
-    echo "ERROR: Model weights not found at ${MODEL_DIR}/hyenadna-tiny-1k-seqlen-d256/weights.ckpt"
-    echo "Available models:"
-    ls -la "${MODEL_DIR}/"
-    exit 1
-fi
-
-echo "Model config:"
-cat "${MODEL_DIR}/hyenadna-tiny-1k-seqlen-d256/config.json"
+echo "=========================================="
+echo "   HyenaDNA 稳健微调运行脚本"
+echo "=========================================="
+echo "项目根目录: ${PROJECT_ROOT}"
+echo "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader -i 0 2>/dev/null)"
+echo "GPU 显存: $(nvidia-smi --query-gpu=memory.total --format=csv,noheader -i 0 2>/dev/null)"
+echo "CUDA_VISIBLE_DEVICES: ${CUDA_VISIBLE_DEVICES}"
+echo "运行时间: $(date)"
+echo "=========================================="
 
 # ============================================================================
-# 3. Dataset Verification
+# 步骤 1: 单数据集训练 — human_enhancers_cohn
 # ============================================================================
 echo ""
-echo "===== Step 2: Verify dataset ====="
+echo "=========================================="
+echo " [Step 1] 单数据集训练 — human_enhancers_cohn"
+echo " 模型: hyenadna-tiny-1k-seqlen-d256"
+echo " 改进: Focal Loss(γ=2.0) + EMA(decay=0.999) + TTA(n=5) + SGDR(T0=500)"
+echo "=========================================="
 
-python3 -c "
-import os
-from pathlib import Path
-
-data_path = '${DATA_DIR}/genomic_benchmark/human_enhancers_cohn'
-if os.path.exists(data_path):
-    train_dir = os.path.join(data_path, 'train')
-    test_dir = os.path.join(data_path, 'test')
-    n_train = len([f for f in os.listdir(os.path.join(train_dir, '0'))]) if os.path.exists(os.path.join(train_dir, '0')) else 0
-    n_train += len([f for f in os.listdir(os.path.join(train_dir, '1'))]) if os.path.exists(os.path.join(train_dir, '1')) else 0
-    n_test = len([f for f in os.listdir(os.path.join(test_dir, '0'))]) if os.path.exists(os.path.join(test_dir, '0')) else 0
-    n_test += len([f for f in os.listdir(os.path.join(test_dir, '1'))]) if os.path.exists(os.path.join(test_dir, '1')) else 0
-    print(f'Dataset found: {data_path}')
-    print(f'  Train samples: {n_train}')
-    print(f'  Test samples: {n_test}')
-else:
-    print(f'Dataset not found at {data_path}. Will be auto-downloaded during training.')
-" 2>&1 | tee "${LOGS_DIR}/dataset_check.log"
-
-# ============================================================================
-# 4. Enhanced Training on human_enhancers_cohn
-# ============================================================================
-echo ""
-echo "===== Step 3: Enhanced Fine-tuning on human_enhancers_cohn ====="
-echo "Model: hyenadna-tiny-1k (d_model=256, n_layer=2)"
-echo "Pooling: Attention Pooling (learnable)"
-echo "LR: Layer-wise (backbone: 6e-5, head: 3e-3)"
-echo "Label Smoothing: 0.1, Early Stopping: patience=5"
-echo "AMP: Enabled, Gradient Accumulation: 2 steps"
-echo "============================================"
-
-cd "${PROJECT_ROOT}"
-
-# 运行增强训练脚本
-python3 -u "${PROJECT_ROOT}/train_finetune.py" \
+cd "${PROJECT_ROOT}" && python -u train_finetune.py \
     --dataset_name human_enhancers_cohn \
     --max_length 500 \
-    --batch_size 32 \
+    --d_model 256 \
+    --n_layer 2 \
+    --d_inner 1024 \
+    --vocab_size 12 \
+    --l_max 1026 \
     --max_epochs 50 \
+    --batch_size 32 \
     --lr 6e-4 \
     --head_lr 3e-3 \
     --backbone_lr_mult 0.1 \
+    --weight_decay 0.05 \
+    --warmup_steps 200 \
     --label_smoothing 0.1 \
-    --early_stop_patience 5 \
     --dropout 0.2 \
     --gradient_accumulation 2 \
     --use_amp \
     --rc_aug \
-    --output_dir "${CHECKPOINT_DIR}" \
-    2>&1 | tee "${LOGS_DIR}/train_human_enhancers_cohn.log"
+    --focal_gamma 2.0 \
+    --ema_decay 0.999 \
+    --ema_eval \
+    --use_tta \
+    --n_tta 5 \
+    --sgdr_t0 500 \
+    --sgdr_t_mult 2 \
+    --early_stop_patience 5 \
+    --early_stop_min_delta 0.001 \
+    --data_path "${DATA_PATH}" \
+    --pretrained_path "${TINY_CKPT}" \
+    --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/human_enhancers_cohn_v3" \
+    2>&1 | tee "${LOG_DIR}/train_human_enhancers_cohn_v3.log"
 
-echo "Training completed! Check log at ${LOGS_DIR}/train_human_enhancers_cohn.log"
+echo " [Step 1] 完成 — 日志: ${LOG_DIR}/train_human_enhancers_cohn_v3.log"
+# 清理 GPU 缓存
+python -c "import torch; torch.cuda.empty_cache()" 2>/dev/null || true
 
 # ============================================================================
-# 5. Enhanced Training on human_nontata_promoters
+# 步骤 2: 单数据集训练 — human_nontata_promoters
 # ============================================================================
 echo ""
-echo "===== Step 4: Enhanced Fine-tuning on human_nontata_promoters ====="
+echo "=========================================="
+echo " [Step 2] 单数据集训练 — human_nontata_promoters"
+echo "=========================================="
 
-python3 -u "${PROJECT_ROOT}/train_finetune.py" \
+cd "${PROJECT_ROOT}" && python -u train_finetune.py \
     --dataset_name human_nontata_promoters \
     --max_length 300 \
-    --batch_size 32 \
+    --d_model 256 \
+    --n_layer 2 \
+    --d_inner 1024 \
+    --vocab_size 12 \
+    --l_max 1026 \
     --max_epochs 50 \
+    --batch_size 32 \
     --lr 6e-4 \
     --head_lr 3e-3 \
     --backbone_lr_mult 0.1 \
+    --weight_decay 0.05 \
+    --warmup_steps 200 \
     --label_smoothing 0.1 \
-    --early_stop_patience 5 \
     --dropout 0.2 \
     --gradient_accumulation 2 \
     --use_amp \
     --rc_aug \
-    --output_dir "${CHECKPOINT_DIR}" \
-    2>&1 | tee "${LOGS_DIR}/train_human_nontata_promoters.log"
+    --focal_gamma 2.0 \
+    --ema_decay 0.999 \
+    --ema_eval \
+    --use_tta \
+    --n_tta 5 \
+    --sgdr_t0 500 \
+    --sgdr_t_mult 2 \
+    --early_stop_patience 5 \
+    --early_stop_min_delta 0.001 \
+    --data_path "${DATA_PATH}" \
+    --pretrained_path "${TINY_CKPT}" \
+    --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/human_nontata_promoters_v3" \
+    2>&1 | tee "${LOG_DIR}/train_human_nontata_promoters_v3.log"
 
-echo "Training completed! Check log at ${LOGS_DIR}/train_human_nontata_promoters.log"
+echo " [Step 2] 完成 — 日志: ${LOG_DIR}/train_human_nontata_promoters_v3.log"
 
 # ============================================================================
-# 6. Full Benchmark (all datasets) 
+# 步骤 3: 多数据集基准测试 (自动化 benchmark)
 # ============================================================================
 echo ""
-echo "===== Step 5: Full Benchmark Testing ====="
+echo "=========================================="
+echo " [Step 3] 多数据集基准测试"
+echo " 数据集: human_enhancers_cohn + human_nontata_promoters"
+echo "=========================================="
 
-python3 -u "${PROJECT_ROOT}/run_benchmark.py" \
-    2>&1 | tee "${LOGS_DIR}/benchmark_all.log"
+cd "${PROJECT_ROOT}" && python -u run_benchmark.py \
+    2>&1 | tee "${LOG_DIR}/benchmark_all_v3.log"
 
-echo "Benchmark completed! Check log at ${LOGS_DIR}/benchmark_all.log"
+echo " [Step 3] 完成 — 日志: ${LOG_DIR}/benchmark_all_v3.log"
 
 # ============================================================================
-# 7. Evaluation of Best Model
+# 步骤 4: 使用更大模型 (medium-160k) 进行训练
 # ============================================================================
 echo ""
-echo "===== Step 6: Evaluate Best Model ====="
+echo "=========================================="
+echo " [Step 4] 更大模型训练 — hyenadna-medium-160k-seqlen"
+echo " 模型: d_model=512, n_layer=6, d_inner=2048"
+echo "=========================================="
 
-BEST_MODEL="${CHECKPOINT_DIR}/best_model.ckpt"
-if [ -f "${BEST_MODEL}" ]; then
-    echo "Best model found at: ${BEST_MODEL}"
-    echo "Model size:"
-    ls -lh "${BEST_MODEL}"
+if [ -f "${MEDIUM_CKPT}" ]; then
+    cd "${PROJECT_ROOT}" && python -u train_finetune.py \
+        --dataset_name human_enhancers_cohn \
+        --max_length 500 \
+        --d_model 512 \
+        --n_layer 6 \
+        --d_inner 2048 \
+        --vocab_size 12 \
+        --l_max 160002 \
+        --max_epochs 50 \
+        --batch_size 16 \
+        --lr 3e-4 \
+        --head_lr 2e-3 \
+        --backbone_lr_mult 0.05 \
+        --weight_decay 0.05 \
+        --warmup_steps 200 \
+        --label_smoothing 0.1 \
+        --dropout 0.2 \
+        --gradient_accumulation 4 \
+        --use_amp \
+        --rc_aug \
+        --focal_gamma 2.0 \
+        --ema_decay 0.999 \
+        --ema_eval \
+        --use_tta \
+        --n_tta 5 \
+        --sgdr_t0 500 \
+        --sgdr_t_mult 2 \
+        --early_stop_patience 7 \
+        --early_stop_min_delta 0.001 \
+        --data_path "${DATA_PATH}" \
+        --pretrained_path "${MEDIUM_CKPT}" \
+        --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/human_enhancers_cohn_medium_v3" \
+        2>&1 | tee "${LOG_DIR}/train_human_enhancers_cohn_medium_v3.log"
+    echo " [Step 4] 完成 — 日志: ${LOG_DIR}/train_human_enhancers_cohn_medium_v3.log"
 else
-    echo "No best model found yet. Train the model first."
+    echo " [Step 4] 跳过 — medium-160k 模型权重不存在 (${MEDIUM_CKPT})"
+    echo " 请先下载 hyenadna-medium-160k-seqlen 权重到 ${PROJECT_ROOT}/models/hyenadna-medium-160k-seqlen/"
+    echo " 下载地址: https://huggingface.co/LongSafari/hyenadna-medium-160k-seqlen"
 fi
 
 # ============================================================================
-# 8. Summary of Results
+# 步骤 5: 消融实验 — 对比各改进的效果
 # ============================================================================
 echo ""
-echo "===== SUMMARY ====="
-echo "Project Root: ${PROJECT_ROOT}"
-echo "Model: hyenadna-tiny-1k (d_model=256, n_layer=2)"
-echo "Improvements:"
-echo "  1. Attention Pooling (learnable)"
-echo "  2. Layer-wise Learning Rates (backbone: 0.1x, head: 10x)"
-echo "  3. Label Smoothing: 0.1"
-echo "  4. Early Stopping: patience=5"
-echo "  5. Cosine LR with Warmup"
-echo "  6. Mixed Precision (AMP) Training"
-echo "  7. Gradient Accumulation (2 steps)"
-echo "  8. Reverse Complement Augmentation"
-echo "  9. Test Set Evaluation"
-echo ""
-echo "Checkpoints: ${CHECKPOINT_DIR}"
-echo "Logs: ${LOGS_DIR}"
-echo ""
+echo "=========================================="
+echo " [Step 5] 消融实验 — 各改进效果对比"
+echo "=========================================="
 
-# 打印最佳结果
-if [ -f "${CHECKPOINT_DIR}/training_results.json" ]; then
-    echo "Best validation accuracy from training:"
-    python3 -c "
-import json
-with open('${CHECKPOINT_DIR}/training_results.json') as f:
-    data = json.load(f)
-print(f'  Best Val Acc: {data[\"best_val_acc\"]*100:.2f}%')
-print(f'  Final Val Acc: {data[\"final_val_acc\"]*100:.2f}%')
-print(f'  Test Acc: {data[\"test_acc\"]*100:.2f}%')
-print(f'  Total Time: {data[\"total_time_min\"]:.1f} min')
-" 2>/dev/null || echo "  (results file not yet available)"
-fi
+# 5a: 无 Focal Loss (gamma=0)
+echo "--- 5a: 无 Focal Loss (γ=0) ---"
+cd "${PROJECT_ROOT}" && python -u train_finetune.py \
+    --dataset_name human_enhancers_cohn \
+    --max_length 500 \
+    --d_model 256 --n_layer 2 --d_inner 1024 --vocab_size 12 --l_max 1026 \
+    --max_epochs 50 --batch_size 32 --lr 6e-4 --head_lr 3e-3 \
+    --backbone_lr_mult 0.1 --weight_decay 0.05 --warmup_steps 200 \
+    --label_smoothing 0.1 --dropout 0.2 --gradient_accumulation 2 \
+    --use_amp --rc_aug \
+    --focal_gamma 0.0 \
+    --ema_decay 0.999 --ema_eval \
+    --use_tta --n_tta 5 \
+    --sgdr_t0 500 --sgdr_t_mult 2 \
+    --early_stop_patience 5 --early_stop_min_delta 0.001 \
+    --data_path "${DATA_PATH}" --pretrained_path "${TINY_CKPT}" \
+    --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/ablation_no_focal" \
+    2>&1 | tee "${LOG_DIR}/ablation_no_focal.log"
 
-# 打印 benchmark 结果
-if [ -f "${CHECKPOINT_DIR}/benchmark_results.json" ]; then
-    echo "Benchmark results:"
-    python3 -c "
-import json
-with open('${CHECKPOINT_DIR}/benchmark_results.json') as f:
-    data = json.load(f)
-for r in data:
-    if 'error' in r:
-        print(f'  {r[\"dataset\"]}: ERROR - {r[\"error\"]}')
-    else:
-        print(f'  {r[\"dataset\"]}:')
-        print(f'    Best Val Acc = {r[\"best_val_acc\"]*100:.2f}%')
-        print(f'    Test Acc = {r[\"test_acc\"]*100:.2f}%')
-        print(f'    Training Time = {r[\"training_time\"]/60:.1f} min')
-" 2>/dev/null || echo "  (benchmark results not yet available)"
-fi
+# 5b: 无 EMA (decay=0.0 禁用 EMA)
+echo "--- 5b: 无 EMA ---"
+cd "${PROJECT_ROOT}" && python -u train_finetune.py \
+    --dataset_name human_enhancers_cohn \
+    --max_length 500 \
+    --d_model 256 --n_layer 2 --d_inner 1024 --vocab_size 12 --l_max 1026 \
+    --max_epochs 50 --batch_size 32 --lr 6e-4 --head_lr 3e-3 \
+    --backbone_lr_mult 0.1 --weight_decay 0.05 --warmup_steps 200 \
+    --label_smoothing 0.1 --dropout 0.2 --gradient_accumulation 2 \
+    --use_amp --rc_aug \
+    --focal_gamma 2.0 \
+    --ema_decay 0.0 \
+    --use_tta --n_tta 5 \
+    --sgdr_t0 500 --sgdr_t_mult 2 \
+    --early_stop_patience 5 --early_stop_min_delta 0.001 \
+    --data_path "${DATA_PATH}" --pretrained_path "${TINY_CKPT}" \
+    --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/ablation_no_ema" \
+    2>&1 | tee "${LOG_DIR}/ablation_no_ema.log"
 
+# 5c: 无 TTA (n_tta=0 禁用 TTA)
+echo "--- 5c: 无 TTA ---"
+cd "${PROJECT_ROOT}" && python -u train_finetune.py \
+    --dataset_name human_enhancers_cohn \
+    --max_length 500 \
+    --d_model 256 --n_layer 2 --d_inner 1024 --vocab_size 12 --l_max 1026 \
+    --max_epochs 50 --batch_size 32 --lr 6e-4 --head_lr 3e-3 \
+    --backbone_lr_mult 0.1 --weight_decay 0.05 --warmup_steps 200 \
+    --label_smoothing 0.1 --dropout 0.2 --gradient_accumulation 2 \
+    --use_amp --rc_aug \
+    --focal_gamma 2.0 \
+    --ema_decay 0.999 --ema_eval \
+    --n_tta 0 \
+    --sgdr_t0 500 --sgdr_t_mult 2 \
+    --early_stop_patience 5 --early_stop_min_delta 0.001 \
+    --data_path "${DATA_PATH}" --pretrained_path "${TINY_CKPT}" \
+    --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/ablation_no_tta" \
+    2>&1 | tee "${LOG_DIR}/ablation_no_tta.log"
+
+# 5d: 无 SGDR (sgdr_t0=0 退化为普通余弦退火)
+echo "--- 5d: 无 SGDR (普通余弦退火) ---"
+cd "${PROJECT_ROOT}" && python -u train_finetune.py \
+    --dataset_name human_enhancers_cohn \
+    --max_length 500 \
+    --d_model 256 --n_layer 2 --d_inner 1024 --vocab_size 12 --l_max 1026 \
+    --max_epochs 50 --batch_size 32 --lr 6e-4 --head_lr 3e-3 \
+    --backbone_lr_mult 0.1 --weight_decay 0.05 --warmup_steps 200 \
+    --label_smoothing 0.1 --dropout 0.2 --gradient_accumulation 2 \
+    --use_amp --rc_aug \
+    --focal_gamma 2.0 \
+    --ema_decay 0.999 --ema_eval \
+    --use_tta --n_tta 5 \
+    --sgdr_t0 0 --sgdr_t_mult 1 \
+    --early_stop_patience 5 --early_stop_min_delta 0.001 \
+    --data_path "${DATA_PATH}" --pretrained_path "${TINY_CKPT}" \
+    --output_dir "${PROJECT_ROOT}/checkpoints_enhanced/ablation_no_sgdr" \
+    2>&1 | tee "${LOG_DIR}/ablation_no_sgdr.log"
+
+echo " [Step 5] 消融实验完成"
+
+# ============================================================================
+# 汇总结果
+# ============================================================================
 echo ""
-echo "===== DONE ====="
+echo "=========================================="
+echo " 所有实验完成！"
+echo "=========================================="
+echo "训练日志: ${LOG_DIR}/"
+echo "检查点: ${PROJECT_ROOT}/checkpoints_enhanced/"
+echo ""
+echo "运行时间: $(date)"
+echo "=========================================="

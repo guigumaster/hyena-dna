@@ -1,0 +1,28 @@
+## 分析结果
+
+根据对 `execute_log.log` 的完整分析，以下是判断依据：
+
+### ✅ Step 1 (human_enhancers_cohn 训练) — 成功完成
+- 训练正常完成（3.6 min）
+- 最佳验证准确率: 73.53%
+- 测试集评估完成: Test Loss: 0.5383, Test Acc: 73.81%
+- 结果已保存，`[Step 1] 完成` 已打印
+
+### ❌ Step 1 之后 — 脚本中止，后续步骤全部未执行
+
+日志末尾显示 **bash 语法错误**：
+
+```
+run.sh: line 82: syntax error near unexpected token `2'
+run.sh: line 82: `torch.cuda.empty_cache() 2>/dev/null || true'
+```
+
+**原因分析**：`run.sh` 第 82 行写的是 Python 代码 `torch.cuda.empty_cache()`，但这是在 bash 脚本中直接执行的，bash 将 `()` 解析为函数定义语法，导致语法错误，脚本在此处崩溃退出。
+
+**影响**：由于脚本在第 82 行终止，后续的 **Step 2 (human_nontata_promoters)、Step 3 (基准测试)、Step 4 (medium 模型训练)、Step 5 (消融实验)** 均**未被执行**。日志中没有任何 Step 2-5 的输出。
+
+### 结论
+
+**存在异常**
+
+脚本仅执行了 Step 1 后便因 bash 语法错误（`run.sh` 第 82 行混入了 Python 代码）而中断，后续 4 个步骤均未执行，整体运行未完整执行完毕。

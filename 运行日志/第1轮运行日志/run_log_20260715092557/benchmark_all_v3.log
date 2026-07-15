@@ -1,0 +1,96 @@
+Using device: cuda
+  GPU: NVIDIA H20
+
+============================================================
+Dataset: human_enhancers_cohn
+Max Length: 500
+============================================================
+
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Train samples: 20843, Val samples: 6948, Test samples: 6948
+Number of classes: 2
+  Loading pretrained weights from /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt
+  Loaded weights. Loaded: 59, Missing: 0, Unexpected: 0
+  Smart-loaded (5):
+    backbone.embeddings.word_embeddings.weight: truncated vocab from 16 to 12
+    backbone.layers.0.mixer.filter_fn.pos_emb.z: truncated pos_emb from 1026 to 502
+    backbone.layers.0.mixer.filter_fn.pos_emb.t: truncated pos_emb from 1026 to 502
+    backbone.layers.1.mixer.filter_fn.pos_emb.z: truncated pos_emb from 1026 to 502
+    backbone.layers.1.mixer.filter_fn.pos_emb.t: truncated pos_emb from 1026 to 502
+  Skipped keys: 4
+  Total parameters: 1,711,775
+  Config: focal_gamma=2.0, ema_decay=0.999, TTA=True, SGDR T_0=500
+  Epoch 1: Train Acc=66.67%, Val Acc=49.97%
+  Epoch 2: Train Acc=72.54%, Val Acc=66.87%
+  Epoch 3: Train Acc=75.65%, Val Acc=69.04%
+  Epoch 4: Train Acc=77.50%, Val Acc=65.99%
+  Epoch 5: Train Acc=77.87%, Val Acc=67.36%
+  Epoch 6: Train Acc=79.28%, Val Acc=66.44%
+  Epoch 7: Train Acc=81.30%, Val Acc=66.47%
+  Epoch 8: Train Acc=83.41%, Val Acc=65.16%
+  Early stopping triggered at epoch 8
+
+============================================================
+Dataset: human_nontata_promoters
+Max Length: 300
+============================================================
+
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Train samples: 27097, Val samples: 9034, Test samples: 9034
+Number of classes: 2
+  Loading pretrained weights from /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt
+  Loaded weights. Loaded: 59, Missing: 0, Unexpected: 0
+  Smart-loaded (5):
+    backbone.embeddings.word_embeddings.weight: truncated vocab from 16 to 12
+    backbone.layers.0.mixer.filter_fn.pos_emb.z: truncated pos_emb from 1026 to 302
+    backbone.layers.0.mixer.filter_fn.pos_emb.t: truncated pos_emb from 1026 to 302
+    backbone.layers.1.mixer.filter_fn.pos_emb.z: truncated pos_emb from 1026 to 302
+    backbone.layers.1.mixer.filter_fn.pos_emb.t: truncated pos_emb from 1026 to 302
+  Skipped keys: 4
+  Total parameters: 1,709,775
+  Config: focal_gamma=2.0, ema_decay=0.999, TTA=True, SGDR T_0=500
+  Epoch 1: Train Acc=78.19%, Val Acc=64.95%
+  Epoch 2: Train Acc=84.09%, Val Acc=76.60%
+  Epoch 3: Train Acc=87.16%, Val Acc=78.65%
+  Epoch 4: Train Acc=87.54%, Val Acc=80.24%
+  Epoch 5: Train Acc=89.42%, Val Acc=82.06%
+  Epoch 6: Train Acc=91.75%, Val Acc=83.95%
+  Epoch 7: Train Acc=93.44%, Val Acc=83.95%
+  Epoch 8: Train Acc=94.56%, Val Acc=83.94%
+  Epoch 9: Train Acc=93.45%, Val Acc=86.16%
+  Epoch 10: Train Acc=94.42%, Val Acc=88.67%
+  Epoch 11: Train Acc=95.97%, Val Acc=87.36%
+  Epoch 12: Train Acc=96.57%, Val Acc=87.97%
+  Epoch 13: Train Acc=97.42%, Val Acc=89.51%
+  Epoch 14: Train Acc=98.11%, Val Acc=90.78%
+  Epoch 15: Train Acc=98.39%, Val Acc=89.36%
+  Epoch 16: Train Acc=98.86%, Val Acc=90.41%
+  Epoch 17: Train Acc=98.96%, Val Acc=89.33%
+  Epoch 18: Train Acc=98.78%, Val Acc=90.47%
+  Epoch 19: Train Acc=97.89%, Val Acc=93.73%
+  Epoch 20: Train Acc=98.20%, Val Acc=91.47%
+  Epoch 21: Train Acc=98.36%, Val Acc=91.09%
+  Epoch 22: Train Acc=98.61%, Val Acc=92.69%
+  Epoch 23: Train Acc=99.01%, Val Acc=90.66%
+  Epoch 24: Train Acc=99.08%, Val Acc=91.75%
+  Early stopping triggered at epoch 24
+
+============================================================
+BENCHMARK SUMMARY
+============================================================
+  human_enhancers_cohn:
+    Best Val Acc = 69.04%
+    Test Acc = 66.25%
+    Training Time = 1.4 min
+    Parameters = 1,711,775
+  human_nontata_promoters:
+    Best Val Acc = 93.73%
+    Test Acc = 90.82%
+    Training Time = 4.3 min
+    Parameters = 1,709,775
+
+Results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/14bf0df6-6cf6-4fdc-8d4a-e32dba551a9c/hyena-dna/checkpoints_enhanced/benchmark_results.json

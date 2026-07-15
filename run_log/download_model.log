@@ -1,4 +1,0 @@
-/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
-  warnings.warn(
-Returning existing local_dir `/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen` as remote repo cannot be accessed in `snapshot_download` ([Errno 101] Network is unreachable).
-Download complete!
