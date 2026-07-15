@@ -1,0 +1,63 @@
++ export CUDA_VISIBLE_DEVICES=0
++ CUDA_VISIBLE_DEVICES=0
++ export PYTHONUNBUFFERED=1
++ PYTHONUNBUFFERED=1
++ export OMP_NUM_THREADS=8
++ OMP_NUM_THREADS=8
++ PROJECT_ROOT=/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna
++ MODEL_DIR=/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models
++ DATA_DIR=/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/data
++ CHECKPOINT_DIR=/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/checkpoints_enhanced
++ LOGS_DIR=/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/run_log
++ mkdir -p /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen
++ mkdir -p /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/data/genomic_benchmark
++ mkdir -p /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/checkpoints_enhanced
++ mkdir -p /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/run_log
++ echo '===== Hardware Information ====='
+===== Hardware Information =====
++ nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv,noheader
+NVIDIA H20, 97871 MiB, 9.0
+NVIDIA H20, 97871 MiB, 9.0
++ echo 'GPU Memory:'
+GPU Memory:
++ nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits
+97871
+97871
++ echo ================================
+================================
++ echo ''
+
++ echo '===== Step 1: Download hyenadna-medium-160k model ====='
+===== Step 1: Download hyenadna-medium-160k model =====
++ '[' '!' -f /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen/weights.ckpt ']'
++ echo 'Downloading hyenadna-medium-160k-seqlen weights...'
+Downloading hyenadna-medium-160k-seqlen weights...
++ cd /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen
++ python3 -c '
+from huggingface_hub import snapshot_download
+import os
+
+model_path = '\''/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen'\''
+os.makedirs(model_path, exist_ok=True)
+
+# 下载模型
+snapshot_download(
+    repo_id='\''LongSafari/hyenadna-medium-160k-seqlen'\'',
+    local_dir=model_path,
+    local_dir_use_symlinks=False,
+    allow_patterns=['\''*.ckpt'\'', '\''*.json'\'', '\''*.md'\''],
+)
+print('\''Download complete!'\'')
+'
++ tee /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/run_log/download_model.log
+/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Returning existing local_dir `/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen` as remote repo cannot be accessed in `snapshot_download` ([Errno 101] Network is unreachable).
+Download complete!
++ '[' '!' -f /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models/hyenadna-medium-160k-seqlen/weights.ckpt ']'
++ echo 'WARNING: Direct download failed. Trying alternative method...'
+WARNING: Direct download failed. Trying alternative method...
++ cd /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/09a9323a-e071-4a79-b6f4-ff5069cff07b/hyena-dna/models
++ GIT_LFS_SKIP_SMUDGE=1
++ git clone https://huggingface.co/LongSafari/hyenadna-medium-160k-seqlen.git
+fatal: destination path 'hyenadna-medium-160k-seqlen' already exists and is not an empty directory.
