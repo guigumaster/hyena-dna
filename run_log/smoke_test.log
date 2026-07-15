@@ -1,0 +1,42 @@
+[Init] TMPDIR set to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/tmp (avoids /tmp disk-full)
+[Init] torch multiprocessing sharing strategy: file_system
+[Disk] TMPDIR (/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/tmp) free space: 13723.0 GB
+Using device: cuda
+GPU: NVIDIA H20
+Memory: 102.1 GB
+Loading dataset: human_enhancers_cohn
+RC Augmentation: True
+Batch Size: 64 (large batch for H20 97GB)
+SAM: True, SAM rho: 0.05
+VAT: True, VAT eps: 1.0, VAT weight: 0.3
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Test samples: 6948
+Train samples: 20843, Val samples: 6948
+Creating model...
+Loading pretrained weights from /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt
+Loaded weights. Missing: 0, Unexpected: 0
+Total parameters: 1,751,703
+Trainable parameters: 1,751,703
+Backbone params: 57, Head params: 6
+SAM optimizer enabled with rho=0.05
+
+======================================================================
+Starting training with SAM + VAT + Large Batch...
+  SAM: True, rho=0.05
+  VAT: True, eps=1.0, weight=0.3
+  Batch Size: 64 (large batch for H20 97GB)
+  Gradient Accumulation: 1 steps
+  Learning Rate: 0.002 (scaled for large batch)
+  Dropout: 0.15
+  Label Smoothing: 0.1
+  RC Augmentation: True
+  Random Masking: 0.03
+  Early Stopping Patience: 20
+  Max Epochs: 1
+  Effective batch size: 64
+  Total steps: 325
+  Warmup steps: 50
+======================================================================
+

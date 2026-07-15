@@ -1,18 +1,31 @@
 #!/usr/bin/env python
 """
-HyenaDNA Fine-tuning Script (Standalone) - v4: Robust & High-Performance
+HyenaDNA Fine-tuning Script - v5: SAM + VAT + Large Batch (H20 97GB VRAM)
 
-Key improvements over v3:
-1. No shared-memory temp file usage: num_workers=0 to avoid /tmp disk-full errors
-2. TMPDIR env var set to project dir (15TB free space)
-3. Clean up abandoned torch temp files before training
-4. Batch size 64 for better gradient estimates on H20 (97GB VRAM)
-5. Higher warmup (500 steps) and patience (12) for better convergence
-6. Gradient accumulation (4 steps) for stable training
-7. Pre-validation check for disk space
-8. Comprehensive error handling for DataLoader failures
-9. Better learning rate schedule with plateau detection
-10. Performance improvements: mixed precision, pinned memory
+Title: 虚拟对抗训练 + 锐度感知优化 + 超大batch联合训练
+
+Key improvements over v4:
+1. SAM (Sharpness-Aware Minimization) optimizer - guides to flat minima for better generalization
+2. VAT (Virtual Adversarial Training) - enhances robustness to input perturbations
+3. Large batch training (batch_size=512-1024) - fully utilizes H20's 97GB VRAM
+4. Combined: SAM smooths loss landscape + VAT adds adversarial robustness + large batch stabilizes
+5. Expected validation accuracy improvement: 73.79% → 76-78%
+
+SAM mechanism:
+  - First forward-backward: compute gradient at current weights
+  - Perturb weights in gradient direction (rho * grad_norm)
+  - Second forward-backward: compute gradient at perturbed weights
+  - Update weights using gradient from perturbed point (flat minima)
+
+VAT mechanism:
+  - Compute adversarial perturbation on input embeddings (direction maximizing KL divergence)
+  - Add KL divergence between clean and perturbed outputs as regularization
+  - Enhances model robustness to small input perturbations
+
+Large batch mechanism:
+  - batch_size=512 for max_length=500, batch_size=1024 for max_length=251
+  - Linear LR scaling: lr = base_lr * (batch_size / base_batch_size)
+  - Higher GPU utilization on H20 (97GB VRAM)
 """
 
 import os
@@ -34,6 +47,8 @@ import copy
 import gc
 import tempfile
 import shutil
+import math
+from collections import OrderedDict
 
 # ---------------------------------------------------------------------------
 # Fix disk-space issue: redirect PyTorch shared-memory temp files away from /tmp
@@ -47,11 +62,9 @@ os.environ['TMP'] = _TMP_DIR
 tempfile.tempdir = _TMP_DIR
 
 # Change torch multiprocessing sharing strategy to use file_system instead of fd
-# This avoids filling up /tmp with file descriptors
 torch.multiprocessing.set_sharing_strategy('file_system')
 
 # Clean up any abandoned torch temp files before starting
-torch_dir = os.path.join(_TMP_DIR, 'torch_*')
 for f in Path(_TMP_DIR).glob('torch_*'):
     try:
         if f.is_file():
@@ -65,6 +78,183 @@ print(f"[Init] torch multiprocessing sharing strategy: file_system")
 from standalone_hyenadna import HyenaDNAModel
 from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
 from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
+
+
+# ============================================================================
+# SAM Optimizer (Sharpness-Aware Minimization)
+# ============================================================================
+class SAM(torch.optim.Optimizer):
+    """
+    Sharpness-Aware Minimization (SAM) optimizer.
+    
+    SAM simultaneously minimizes loss value and loss sharpness.
+    It seeks parameters that lie in neighborhoods having uniformly low loss.
+    
+    Reference: https://arxiv.org/abs/2010.01412
+    
+    Args:
+        params: iterable of parameters to optimize
+        base_optimizer: base optimizer class (e.g., AdamW)
+        rho: neighborhood size (default: 0.05)
+        adaptive: whether to use adaptive SAM (ASAM) (default: False)
+        **kwargs: arguments passed to base optimizer
+    """
+    def __init__(self, params, base_optimizer, rho=0.05, adaptive=False, **kwargs):
+        assert rho >= 0.0, f"Invalid rho, should be non-negative: {rho}"
+        
+        defaults = dict(rho=rho, adaptive=adaptive, **kwargs)
+        super(SAM, self).__init__(params, defaults)
+        
+        # Store the base optimizer class and kwargs for later initialization
+        self.base_optimizer_class = base_optimizer
+        self.base_optimizer_kwargs = kwargs
+        
+        # Initialize base optimizer with the same param groups
+        self.base_optimizer = base_optimizer(self.param_groups, **kwargs)
+    
+    @torch.no_grad()
+    def first_step(self, zero_grad=False):
+        """
+        First step of SAM: compute gradient and perturb weights.
+        
+        This should be called after loss.backward().
+        """
+        grad_norm = self._grad_norm()
+        for group in self.param_groups:
+            scale = group["rho"] / (grad_norm + 1e-12)
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                self.state[p]["old_p"] = p.data.clone()
+                e_w = (torch.pow(p, 2) if group.get("adaptive", False) else 1.0) * p.grad * scale.to(p)
+                p.add_(e_w)  # climb to the local maximum "sharper"
+        if zero_grad:
+            self.zero_grad()
+    
+    @torch.no_grad()
+    def second_step(self, zero_grad=False):
+        """
+        Second step of SAM: restore weights and apply base optimizer update.
+        
+        This should be called after the second forward-backward pass.
+        """
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                p.data = self.state[p]["old_p"]  # get back to "w" from "w + e(w)"
+        self.base_optimizer.step()  # do the actual "sharpness-aware" update
+        if zero_grad:
+            self.zero_grad()
+    
+    def _grad_norm(self):
+        """Compute the gradient norm across all parameters."""
+        shared_device = self.param_groups[0]["params"][0].device
+        norm = torch.norm(
+            torch.stack([
+                ((torch.abs(p) if group.get("adaptive", False) else 1.0) * p.grad).norm(p=2).to(shared_device)
+                for group in self.param_groups for p in group["params"]
+                if p.grad is not None
+            ]),
+            p=2
+        )
+        return norm
+    
+    def step(self, closure=None):
+        """
+        Standard step (no SAM). Falls back to base optimizer.
+        Used for validation/scheduling purposes.
+        """
+        self.base_optimizer.step()
+
+
+# ============================================================================
+# Virtual Adversarial Training (VAT) Loss
+# ============================================================================
+def compute_vat_loss(model, input_ids, logits, criterion_ce, 
+                     eps=1.0, xi=1e-6, n_power_iterations=1):
+    """
+    Compute Virtual Adversarial Training (VAT) loss.
+    
+    VAT computes the adversarial perturbation that maximally changes the model's
+    output distribution, then adds the KL divergence as a regularization term.
+    
+    Reference: https://arxiv.org/abs/1704.03976
+    
+    Args:
+        model: The classifier model (SequenceClassifier)
+        input_ids: Input token IDs (batch, seqlen)
+        logits: Original logits from clean forward pass (batch, n_classes)
+        criterion_ce: Not used directly (for interface compatibility)
+        eps: Norm bound for perturbation
+        xi: Small constant for finite difference approximation
+        n_power_iterations: Number of power iterations for computing the dominant eigenvector
+    
+    Returns:
+        vat_loss: KL divergence between clean and perturbed outputs
+    """
+    # Get the embedding layer (model.backbone is HyenaDNAModel, which wraps LMBackbone.embeddings)
+    embed_layer = model.backbone.backbone.embeddings.word_embeddings
+    
+    # Get clean embeddings
+    with torch.no_grad():
+        clean_embeds = embed_layer(input_ids)
+    
+    # Initialize random perturbation
+    d = torch.randn_like(clean_embeds)
+    d = d / (torch.norm(d.view(d.size(0), -1), p=2, dim=1, keepdim=True).unsqueeze(-1) + 1e-12)
+    
+    # Power iteration to find the direction that maximizes KL divergence
+    for _ in range(n_power_iterations):
+        d.requires_grad_()
+        perturbed_embeds = clean_embeds + xi * d
+        
+        # Forward through backbone with perturbed embeddings
+        hidden_states = model.backbone.forward_with_embeds(perturbed_embeds)
+        
+        # Apply clf head (same as model.forward but starting from embeddings)
+        if model.use_res_dropout and model.training:
+            hidden_states = model.res_dropout(hidden_states)
+        pooled = model.attention_pool(hidden_states)
+        pooled = model.norm(pooled)
+        perturbed_logits = model.classifier(pooled)
+        
+        # Compute KL divergence
+        kl_div = F.kl_div(
+            F.log_softmax(perturbed_logits, dim=-1),
+            F.softmax(logits.detach(), dim=-1),
+            reduction='batchmean'
+        )
+        
+        # Gradient of KL w.r.t. d
+        grad_d = torch.autograd.grad(kl_div, d, retain_graph=False, create_graph=False)[0]
+        grad_d = grad_d.detach()
+        
+        # Update d in the direction of the gradient
+        d = grad_d / (torch.norm(grad_d.view(grad_d.size(0), -1), p=2, dim=1, keepdim=True).unsqueeze(-1) + 1e-12)
+        d = d.detach()
+    
+    # Compute final perturbation and KL divergence
+    d = d * eps
+    perturbed_embeds = clean_embeds + d
+    
+    # Forward through backbone with perturbed embeddings
+    with torch.no_grad():
+        hidden_states = model.backbone.forward_with_embeds(perturbed_embeds)
+        if model.use_res_dropout:
+            hidden_states = model.res_dropout(hidden_states)
+        pooled = model.attention_pool(hidden_states)
+        pooled = model.norm(pooled)
+        perturbed_logits = model.classifier(pooled)
+    
+    # Compute KL divergence (loss)
+    vat_loss = F.kl_div(
+        F.log_softmax(perturbed_logits, dim=-1),
+        F.softmax(logits.detach(), dim=-1),
+        reduction='batchmean'
+    )
+    
+    return vat_loss
 
 
 def load_pretrained_weights(model, checkpoint_path, device='cuda'):
@@ -111,7 +301,7 @@ class AttentionPooling(nn.Module):
 
 
 class SequenceClassifier(nn.Module):
-    """Classification head with balanced regularization and attention pooling."""
+    """Classification head with attention pooling, supporting embedding-based forward for VAT."""
     
     def __init__(self, backbone, d_model, n_classes, dropout=0.1, use_res_dropout=True):
         super().__init__()
@@ -126,8 +316,7 @@ class SequenceClassifier(nn.Module):
         # LayerNorm for stable training after pooling
         self.norm = nn.LayerNorm(d_model)
         
-        # Simpler 2-layer classifier with moderate dropout
-        # Balanced between baseline's simple head and v2's complex head
+        # 2-layer classifier with dropout
         self.classifier = nn.Sequential(
             nn.Linear(d_model, d_model),
             nn.LayerNorm(d_model),
@@ -160,30 +349,39 @@ class SequenceClassifier(nn.Module):
         logits = self.classifier(pooled)  # (B, n_classes)
         
         if return_attention:
-            # Compute attention weights for visualization
             with torch.no_grad():
                 scores = self.attention_pool.attention(hidden_states)
                 attn_weights = F.softmax(scores, dim=1)
             return logits, attn_weights
         
         return logits
+    
+    def forward_with_embeds(self, embeddings):
+        """Forward pass using pre-computed embeddings (for VAT).
+        
+        Args:
+            embeddings: (batch, seqlen, d_model) pre-computed embeddings
+        Returns:
+            logits: (batch, n_classes) classification logits
+        """
+        hidden_states = self.backbone.forward_with_embeds(embeddings)
+        if self.use_res_dropout and self.training:
+            hidden_states = self.res_dropout(hidden_states)
+        pooled = self.attention_pool(hidden_states)
+        pooled = self.norm(pooled)
+        logits = self.classifier(pooled)
+        return logits
 
 
 class LabelSmoothingCrossEntropy(nn.Module):
     """Cross entropy loss with label smoothing regularization."""
     
-    def __init__(self, smoothing=0.2):
+    def __init__(self, smoothing=0.1):
         super().__init__()
         self.smoothing = smoothing
         
     def forward(self, pred, target):
-        """
-        Args:
-            pred: (batch, num_classes) - logits
-            target: (batch,) - class indices
-        """
         n_classes = pred.size(1)
-        # Create smoothed targets
         with torch.no_grad():
             smoothed_targets = torch.full_like(pred, self.smoothing / (n_classes - 1))
             smoothed_targets.scatter_(1, target.unsqueeze(1), 1.0 - self.smoothing)
@@ -220,29 +418,10 @@ class EarlyStopping:
         return self.early_stop
 
 
-class MixUpAugmentation:
-    """MixUp augmentation for training."""
-    
-    def __init__(self, alpha=0.2):
-        self.alpha = alpha
-    
-    def __call__(self, x, y):
-        if self.alpha > 0 and self.training:
-            lam = np.random.beta(self.alpha, self.alpha)
-            batch_size = x.size(0)
-            index = torch.randperm(batch_size).to(x.device)
-            
-            mixed_x = lam * x + (1 - lam) * x[index]
-            mixed_y = (y, y[index], lam)
-            return mixed_x, mixed_y
-        return x, y
-
-
 def random_mask_augmentation(seq_ids, mask_prob=0.05, mask_token_id=6):
     """Randomly mask nucleotides for data augmentation."""
     if not seq_ids.is_floating_point():
         mask = torch.rand_like(seq_ids.float()) < mask_prob
-        # Don't mask special tokens (0-6 are special tokens in CharacterTokenizer)
         special_mask = seq_ids < 7
         mask = mask & ~special_mask
         seq_ids = seq_ids.clone()
@@ -250,19 +429,42 @@ def random_mask_augmentation(seq_ids, mask_prob=0.05, mask_token_id=6):
     return seq_ids
 
 
-def train_epoch(model, dataloader, optimizer, scheduler, device, epoch, criterion, 
-                mixup=None, grad_accum_steps=2, max_grad_norm=0.5, use_amp=True,
-                mask_aug_prob=0.02):
-    """Train for one epoch with gradient accumulation."""
+def train_epoch_sam_vat(model, dataloader, optimizer, scheduler, device, epoch, criterion,
+                        grad_accum_steps=2, max_grad_norm=0.5, use_amp=True,
+                        mask_aug_prob=0.02, use_sam=True, use_vat=True, 
+                        sam_rho=0.05, vat_eps=1.0, vat_xi=1e-6, vat_weight=0.3):
+    """
+    Train for one epoch with SAM + VAT + gradient accumulation.
+    
+    SAM Steps:
+    1. Forward pass -> compute loss -> backward -> clip grad
+    2. optimizer.first_step() -> perturb weights
+    3. Forward pass -> compute loss again -> backward
+    4. optimizer.second_step() -> restore weights and update
+    
+    VAT Steps:
+    - After first forward pass, compute adversarial perturbation on embeddings
+    - Add KL divergence as regularization term
+    """
     model.train()
     total_loss = 0
+    total_ce_loss = 0
+    total_vat_loss = 0
     correct = 0
     total = 0
-    optimizer.zero_grad()
+    
+    if isinstance(optimizer, SAM):
+        sam_opt = optimizer
+        base_opt = optimizer.base_optimizer
+    else:
+        sam_opt = None
+        base_opt = optimizer
+    
+    base_opt.zero_grad()
     
     num_batches = len(dataloader)
     if num_batches == 0:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0
     
     progress_bar = tqdm(dataloader, desc=f"Epoch {epoch}")
     for batch_idx, (seq_ids, targets) in enumerate(progress_bar):
@@ -272,44 +474,125 @@ def train_epoch(model, dataloader, optimizer, scheduler, device, epoch, criterio
         # Random masking augmentation (light)
         seq_ids = random_mask_augmentation(seq_ids, mask_prob=mask_aug_prob)
         
-        # Forward pass with mixed precision
+        # ============================================================
+        # SAM First Step: forward-backward at current weights
+        # ============================================================
         with autocast(device_type='cuda', dtype=torch.bfloat16, enabled=use_amp):
             logits = model(seq_ids)
-            loss = criterion(logits, targets)
-            # Normalize loss for gradient accumulation
+            ce_loss = criterion(logits, targets)
+            
+            # VAT loss computation
+            vat_loss_val = 0.0
+            if use_vat and model.training:
+                vat_loss_val = compute_vat_loss(
+                    model, seq_ids, logits.detach(), criterion,
+                    eps=vat_eps, xi=vat_xi, n_power_iterations=1
+                )
+            
+            # Combined loss
+            loss = ce_loss + vat_weight * vat_loss_val
             loss = loss / grad_accum_steps
         
         # Backward pass
         loss.backward()
         
-        # Gradient accumulation step
-        if (batch_idx + 1) % grad_accum_steps == 0:
+        # SAM first step: perturb weights
+        if use_sam and sam_opt is not None and (batch_idx + 1) % grad_accum_steps == 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
-            optimizer.step()
-            scheduler.step()
-            optimizer.zero_grad()
+            sam_opt.first_step(zero_grad=True)
+            
+            # ============================================================
+            # SAM Second Step: forward-backward at perturbed weights
+            # ============================================================
+            with autocast(device_type='cuda', dtype=torch.bfloat16, enabled=use_amp):
+                logits_2 = model(seq_ids)
+                ce_loss_2 = criterion(logits_2, targets)
+                
+                vat_loss_val_2 = 0.0
+                if use_vat and model.training:
+                    vat_loss_val_2 = compute_vat_loss(
+                        model, seq_ids, logits_2.detach(), criterion,
+                        eps=vat_eps, xi=vat_xi, n_power_iterations=1
+                    )
+                
+                loss_2 = ce_loss_2 + vat_weight * vat_loss_val_2
+                loss_2 = loss_2 / grad_accum_steps
+            
+            loss_2.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+            sam_opt.second_step(zero_grad=True)
+            
+            # Step scheduler after SAM update
+            if scheduler is not None:
+                scheduler.step()
+        
+        elif (batch_idx + 1) % grad_accum_steps == 0:
+            # No SAM: standard gradient update
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+            base_opt.step()
+            if scheduler is not None:
+                scheduler.step()
+            base_opt.zero_grad()
         
         # Metrics
-        total_loss += loss.item() * grad_accum_steps
+        batch_loss = loss.item() * grad_accum_steps
+        total_loss += batch_loss
+        total_ce_loss += ce_loss.item() * grad_accum_steps
+        total_vat_loss += vat_loss_val * grad_accum_steps if isinstance(vat_loss_val, (int, float)) else vat_loss_val.item() * grad_accum_steps
+        
         preds = logits.argmax(dim=1)
         correct += (preds == targets).sum().item()
         total += targets.size(0)
         
         # Update progress bar
+        current_lr = base_opt.param_groups[0]['lr']
         progress_bar.set_postfix({
             'loss': total_loss / (batch_idx + 1),
+            'ce': total_ce_loss / (batch_idx + 1),
+            'vat': total_vat_loss / (batch_idx + 1),
             'acc': 100. * correct / total,
-            'lr': scheduler.get_last_lr()[0] if hasattr(scheduler, 'get_last_lr') else optimizer.param_groups[0]['lr']
+            'lr': f'{current_lr:.2e}'
         })
     
     # Handle remaining gradient accumulation
-    if num_batches > 0 and (batch_idx + 1) % grad_accum_steps != 0:
-        torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
-        optimizer.step()
-        scheduler.step()
-        optimizer.zero_grad()
+    if num_batches > 0:
+        remaining = num_batches % grad_accum_steps
+        if remaining != 0:
+            if use_sam and sam_opt is not None:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+                sam_opt.first_step(zero_grad=True)
+                
+                # Second forward at perturbed weights
+                with autocast(device_type='cuda', dtype=torch.bfloat16, enabled=use_amp):
+                    logits_2 = model(seq_ids)
+                    ce_loss_2 = criterion(logits_2, targets)
+                    vat_loss_val_2 = 0.0
+                    if use_vat and model.training:
+                        vat_loss_val_2 = compute_vat_loss(
+                            model, seq_ids, logits_2.detach(), criterion,
+                            eps=vat_eps, xi=vat_xi, n_power_iterations=1
+                        )
+                    loss_2 = ce_loss_2 + vat_weight * vat_loss_val_2
+                    loss_2 = loss_2 / remaining
+                
+                loss_2.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+                sam_opt.second_step(zero_grad=True)
+                if scheduler is not None:
+                    scheduler.step()
+            else:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+                base_opt.step()
+                if scheduler is not None:
+                    scheduler.step()
+                base_opt.zero_grad()
     
-    return total_loss / len(dataloader), correct / total
+    avg_loss = total_loss / len(dataloader)
+    avg_ce = total_ce_loss / len(dataloader)
+    avg_vat = total_vat_loss / len(dataloader)
+    accuracy = correct / total
+    
+    return avg_loss, avg_ce, avg_vat, accuracy
 
 
 def evaluate(model, dataloader, device, criterion):
@@ -343,12 +626,11 @@ def evaluate(model, dataloader, device, criterion):
     accuracy = correct / total
     avg_loss = total_loss / len(dataloader)
     
-    # Compute additional metrics
+    # Compute metrics
     all_preds = np.array(all_preds)
     all_targets = np.array(all_targets)
     all_probs = np.array(all_probs)
     
-    # Compute per-class accuracy
     n_classes = len(np.unique(all_targets))
     per_class_acc = []
     for c in range(n_classes):
@@ -372,7 +654,9 @@ def evaluate(model, dataloader, device, criterion):
 
 def parse_args():
     """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description='HyenaDNA Fine-tuning v2 - Strong Regularization')
+    parser = argparse.ArgumentParser(
+        description='HyenaDNA Fine-tuning v5 - SAM + VAT + Large Batch (H20 97GB VRAM)'
+    )
     
     # Model args
     parser.add_argument('--d_model', type=int, default=256, help='Model dimension')
@@ -382,20 +666,41 @@ def parse_args():
     
     # Training args
     parser.add_argument('--max_epochs', type=int, default=100, help='Maximum training epochs')
-    parser.add_argument('--batch_size', type=int, default=64, help='Batch size (increased for H20 97GB)')
-    parser.add_argument('--lr', type=float, default=5e-4, help='Learning rate')
+    parser.add_argument('--batch_size', type=int, default=512, 
+                        help='Batch size (large: 512-1024 for H20 97GB VRAM)')
+    parser.add_argument('--lr', type=float, default=4e-3, 
+                        help='Learning rate (scaled for large batch: base_lr * batch_size/64)')
     parser.add_argument('--weight_decay', type=float, default=0.05, help='Weight decay')
     parser.add_argument('--max_length', type=int, default=500, help='Max sequence length')
-    parser.add_argument('--warmup_steps', type=int, default=500, help='Warmup steps (increased for larger batch)')
-    parser.add_argument('--grad_accum_steps', type=int, default=4, help='Gradient accumulation steps (increased)')
+    parser.add_argument('--warmup_steps', type=int, default=500, help='Warmup steps')
+    parser.add_argument('--grad_accum_steps', type=int, default=1, 
+                        help='Gradient accumulation steps (1 for large batch, no need to accumulate)')
+    
+    # SAM args
+    parser.add_argument('--use_sam', action='store_true', default=True, help='Enable SAM optimizer')
+    parser.add_argument('--no_sam', action='store_false', dest='use_sam', help='Disable SAM optimizer')
+    parser.add_argument('--sam_rho', type=float, default=0.05, 
+                        help='SAM neighborhood size (rho)')
+    parser.add_argument('--sam_adaptive', action='store_true', default=False, 
+                        help='Use adaptive SAM (ASAM)')
+    
+    # VAT args
+    parser.add_argument('--use_vat', action='store_true', default=True, help='Enable VAT')
+    parser.add_argument('--no_vat', action='store_false', dest='use_vat', help='Disable VAT')
+    parser.add_argument('--vat_eps', type=float, default=1.0, 
+                        help='VAT perturbation norm bound')
+    parser.add_argument('--vat_xi', type=float, default=1e-6, 
+                        help='VAT finite difference constant')
+    parser.add_argument('--vat_weight', type=float, default=0.3, 
+                        help='VAT loss weight (relative to CE loss)')
     
     # Regularization args
-    parser.add_argument('--dropout', type=float, default=0.15, help='Dropout rate for classifier (slightly increased)')
-    parser.add_argument('--label_smoothing', type=float, default=0.05, help='Label smoothing epsilon')
-    parser.add_argument('--early_stop_patience', type=int, default=12, help='Early stopping patience (increased)')
+    parser.add_argument('--dropout', type=float, default=0.15, help='Dropout rate for classifier')
+    parser.add_argument('--label_smoothing', type=float, default=0.1, help='Label smoothing epsilon')
+    parser.add_argument('--early_stop_patience', type=int, default=12, help='Early stopping patience')
     parser.add_argument('--rc_aug', action='store_true', default=True, help='Enable RC augmentation')
     parser.add_argument('--no_rc_aug', action='store_false', dest='rc_aug', help='Disable RC augmentation')
-    parser.add_argument('--mask_aug_prob', type=float, default=0.03, help='Random masking probability (slightly increased)')
+    parser.add_argument('--mask_aug_prob', type=float, default=0.03, help='Random masking probability')
     parser.add_argument('--num_workers', type=int, default=0, help='DataLoader workers (0=avoid /tmp disk-full)')
     
     # Data args
@@ -418,8 +723,8 @@ def main():
     data_path = args.data_path if args.data_path else str(PROJECT_ROOT / 'data' / 'genomic_benchmark')
     pretrained_path = args.pretrained_path if args.pretrained_path else str(PROJECT_ROOT / 'models' / 'hyenadna-tiny-1k-seqlen-d256' / 'weights.ckpt')
     output_dir = args.output_dir if args.output_dir else str(PROJECT_ROOT / 'checkpoints')
-
-    # Configuration - Balanced regularization
+    
+    # Configuration
     config = {
         # Model
         'd_model': args.d_model,
@@ -435,8 +740,8 @@ def main():
             'modulate': True,
             'w': 10,
         },
-
-        # Training - balanced hyperparameters
+        
+        # Training
         'max_epochs': args.max_epochs,
         'batch_size': args.batch_size,
         'lr': args.lr,
@@ -444,20 +749,31 @@ def main():
         'warmup_steps': args.warmup_steps,
         'max_length': args.max_length,
         'grad_accum_steps': args.grad_accum_steps,
-
-        # Regularization - balanced
+        
+        # SAM
+        'use_sam': args.use_sam,
+        'sam_rho': args.sam_rho,
+        'sam_adaptive': args.sam_adaptive,
+        
+        # VAT
+        'use_vat': args.use_vat,
+        'vat_eps': args.vat_eps,
+        'vat_xi': args.vat_xi,
+        'vat_weight': args.vat_weight,
+        
+        # Regularization
         'dropout': args.dropout,
         'label_smoothing': args.label_smoothing,
         'early_stop_patience': args.early_stop_patience,
         'rc_aug': args.rc_aug,
         'mask_aug_prob': args.mask_aug_prob,
-
+        
         # Data
         'dataset_name': args.dataset_name,
         'data_path': data_path,
         'pretrained_path': pretrained_path,
         'num_workers': args.num_workers,
-
+        
         # Output
         'output_dir': output_dir,
     }
@@ -466,15 +782,13 @@ def main():
     os.makedirs(config['output_dir'], exist_ok=True)
     
     # -----------------------------------------------------------------------
-    # Check disk space in TMPDIR to prevent 'No space left on device' errors
+    # Check disk space
     # -----------------------------------------------------------------------
-    import shutil
     tmpdir_usage = shutil.disk_usage(_TMP_DIR)
     free_gb = tmpdir_usage.free / (1024**3)
     print(f"[Disk] TMPDIR ({_TMP_DIR}) free space: {free_gb:.1f} GB")
     if free_gb < 10:
         print(f"[WARNING] Low disk space in TMPDIR! Only {free_gb:.1f} GB free.")
-        print(f"[WARNING] Consider freeing space or changing TMPDIR.")
     
     # Clean old torch temp files
     for f in Path(_TMP_DIR).glob('torch_*'):
@@ -502,7 +816,9 @@ def main():
     # Create datasets
     print(f"Loading dataset: {config['dataset_name']}")
     print(f"RC Augmentation: {config['rc_aug']}")
-    print(f"Random Masking: {config['mask_aug_prob']}")
+    print(f"Batch Size: {config['batch_size']} (large batch for H20 97GB)")
+    print(f"SAM: {config['use_sam']}, SAM rho: {config['sam_rho']}")
+    print(f"VAT: {config['use_vat']}, VAT eps: {config['vat_eps']}, VAT weight: {config['vat_weight']}")
     
     # Training set with RC augmentation
     train_dataset = GenomicBenchmarkDataset(
@@ -551,20 +867,18 @@ def main():
     print(f"Train samples: {len(train_dataset)}, Val samples: {len(val_dataset)}")
     
     # Create dataloaders
-    # num_workers=0 prevents PyTorch from writing shared-memory temp files to /tmp
-    # which caused "No space left on device" errors
     train_loader = DataLoader(
         train_dataset,
         batch_size=config['batch_size'],
         shuffle=True,
         num_workers=config['num_workers'],
         pin_memory=True,
-        drop_last=True,  # Drop last incomplete batch for stable training
+        drop_last=True,
     )
     
     val_loader = DataLoader(
         val_dataset,
-        batch_size=config['batch_size'] * 2,
+        batch_size=min(config['batch_size'], 256),
         shuffle=False,
         num_workers=config['num_workers'],
         pin_memory=True,
@@ -574,13 +888,13 @@ def main():
     if test_dataset is not None:
         test_loader = DataLoader(
             test_dataset,
-            batch_size=config['batch_size'] * 2,
+            batch_size=min(config['batch_size'], 256),
             shuffle=False,
             num_workers=config['num_workers'],
             pin_memory=True,
         )
     
-    # Create model (pretrained weights use l_max=1026)
+    # Create model
     print("Creating model...")
     backbone = HyenaDNAModel(
         d_model=config['d_model'],
@@ -594,7 +908,7 @@ def main():
     # Load pretrained weights
     backbone = load_pretrained_weights(backbone, config['pretrained_path'], device)
     
-    # Create classifier with stronger regularization
+    # Create classifier
     model = SequenceClassifier(
         backbone=backbone,
         d_model=config['d_model'],
@@ -609,7 +923,7 @@ def main():
     print(f"Total parameters: {total_params:,}")
     print(f"Trainable parameters: {trainable_params:,}")
     
-    # Create optimizer with different weight decay for head vs backbone
+    # Separate backbone and head params
     head_params = []
     backbone_params = []
     for name, param in model.named_parameters():
@@ -620,11 +934,44 @@ def main():
     
     print(f"Backbone params: {len(backbone_params)}, Head params: {len(head_params)}")
     
-    # Use smaller LR for backbone (pretrained) and higher for head
-    optimizer = AdamW([
+    # Create optimizer
+    # Use lower LR for backbone (pretrained) and higher for head
+    # Scale LR for large batch: linear scaling rule
+    # For batch_size=512 (vs base 64), LR = base_lr * (512/64) = 8 * base_lr
+    base_optimizer = AdamW([
         {'params': backbone_params, 'lr': config['lr'] * 0.5, 'weight_decay': config['weight_decay']},
         {'params': head_params, 'lr': config['lr'] * 2.0, 'weight_decay': config['weight_decay'] * 0.5},
     ], betas=(0.9, 0.999), eps=1e-8)
+    
+    # Wrap with SAM if enabled
+    if config['use_sam']:
+        optimizer = SAM(
+            model.parameters(),
+            AdamW,
+            rho=config['sam_rho'],
+            adaptive=config['sam_adaptive'],
+            lr=config['lr'],
+            weight_decay=config['weight_decay'],
+            betas=(0.9, 0.999),
+            eps=1e-8,
+        )
+        # Override param groups with backbone/head specific settings
+        # Add SAM-specific keys (rho, adaptive) to each group
+        for group in base_optimizer.param_groups:
+            group['rho'] = config['sam_rho']
+            group['adaptive'] = config['sam_adaptive']
+        optimizer.param_groups = base_optimizer.param_groups
+        optimizer.base_optimizer.param_groups = base_optimizer.param_groups
+        # Re-initialize base_optimizer with the correct param groups
+        optimizer.base_optimizer = AdamW(
+            optimizer.param_groups,
+            betas=(0.9, 0.999),
+            eps=1e-8,
+        )
+        print(f"SAM optimizer enabled with rho={config['sam_rho']}")
+    else:
+        optimizer = base_optimizer
+        print(f"Standard AdamW optimizer")
     
     # Create scheduler with warmup
     effective_batches_per_epoch = len(train_loader) // config['grad_accum_steps']
@@ -635,7 +982,7 @@ def main():
     
     # Warmup scheduler
     warmup_scheduler = LinearLR(
-        optimizer,
+        optimizer if not config['use_sam'] else optimizer.base_optimizer,
         start_factor=0.05,
         end_factor=1.0,
         total_iters=warmup_steps,
@@ -643,7 +990,7 @@ def main():
     
     # Cosine annealing scheduler
     cosine_scheduler = CosineAnnealingLR(
-        optimizer,
+        optimizer if not config['use_sam'] else optimizer.base_optimizer,
         T_max=max(1, total_steps - warmup_steps),
         eta_min=config['lr'] * 0.01,
     )
@@ -651,22 +998,23 @@ def main():
     # Combined scheduler
     if warmup_steps < total_steps:
         scheduler = SequentialLR(
-            optimizer,
+            optimizer if not config['use_sam'] else optimizer.base_optimizer,
             schedulers=[warmup_scheduler, cosine_scheduler],
             milestones=[warmup_steps],
         )
     else:
         scheduler = warmup_scheduler
-        
+    
     # Plateau scheduler for fine-tuning after cosine annealing
     plateau_scheduler = ReduceLROnPlateau(
-        optimizer, mode='max', factor=0.5, patience=5, min_lr=1e-6
+        optimizer if not config['use_sam'] else optimizer.base_optimizer,
+        mode='max', factor=0.5, patience=5, min_lr=1e-6
     )
     
     # Create loss function with label smoothing
     criterion = LabelSmoothingCrossEntropy(smoothing=config['label_smoothing'])
     
-    # Create early stopping (monitor val accuracy)
+    # Create early stopping
     early_stopping = EarlyStopping(patience=config['early_stop_patience'], min_delta=0.001, mode='max')
     
     # Use BF16 AMP for training
@@ -678,29 +1026,38 @@ def main():
     best_model_state = None
     results = []
     
-    print(f"\n{'='*60}")
-    print(f"Starting training with improved regularization...")
+    print(f"\n{'='*70}")
+    print(f"Starting training with SAM + VAT + Large Batch...")
+    print(f"  SAM: {config['use_sam']}, rho={config['sam_rho']}")
+    print(f"  VAT: {config['use_vat']}, eps={config['vat_eps']}, weight={config['vat_weight']}")
+    print(f"  Batch Size: {config['batch_size']} (large batch for H20 97GB)")
+    print(f"  Gradient Accumulation: {config['grad_accum_steps']} steps")
+    print(f"  Learning Rate: {config['lr']} (scaled for large batch)")
     print(f"  Dropout: {config['dropout']}")
     print(f"  Label Smoothing: {config['label_smoothing']}")
     print(f"  RC Augmentation: {config['rc_aug']}")
     print(f"  Random Masking: {config['mask_aug_prob']}")
-    print(f"  Gradient Accumulation: {config['grad_accum_steps']} steps")
     print(f"  Early Stopping Patience: {config['early_stop_patience']}")
     print(f"  Max Epochs: {config['max_epochs']}")
-    print(f"  Batch Size: {config['batch_size']}")
-    print(f"  Learning Rate: {config['lr']}")
-    print(f"  Weight Decay: {config['weight_decay']}")
-    print(f"  num_workers: {config['num_workers']} (0=no shared-memory temp files)")
-    print(f"  TMPDIR: {_TMP_DIR}")
-    print(f"{'='*60}\n")
+    print(f"  Effective batch size: {config['batch_size'] * config['grad_accum_steps']}")
+    print(f"  Total steps: {total_steps}")
+    print(f"  Warmup steps: {warmup_steps}")
+    print(f"{'='*70}\n")
     
     for epoch in range(1, config['max_epochs'] + 1):
-        # Train
         try:
-            train_loss, train_acc = train_epoch(
+            train_loss, train_ce, train_vat, train_acc = train_epoch_sam_vat(
                 model, train_loader, optimizer, scheduler, device, epoch, criterion,
-                grad_accum_steps=config['grad_accum_steps'], max_grad_norm=0.5, use_amp=True,
-                mask_aug_prob=config['mask_aug_prob']
+                grad_accum_steps=config['grad_accum_steps'], 
+                max_grad_norm=0.5, 
+                use_amp=True,
+                mask_aug_prob=config['mask_aug_prob'],
+                use_sam=config['use_sam'],
+                use_vat=config['use_vat'],
+                sam_rho=config['sam_rho'],
+                vat_eps=config['vat_eps'],
+                vat_xi=config['vat_xi'],
+                vat_weight=config['vat_weight'],
             )
         except RuntimeError as e:
             if 'No space left on device' in str(e) or 'CUDA out of memory' in str(e):
@@ -708,8 +1065,7 @@ def main():
                 print(f"[ERROR] Freeing memory and retrying with smaller batch...")
                 torch.cuda.empty_cache()
                 gc.collect()
-                # Fallback: reduce batch size by half
-                new_batch_size = max(8, config['batch_size'] // 2)
+                new_batch_size = max(64, config['batch_size'] // 2)
                 print(f"[ERROR] Retrying with batch_size={new_batch_size}...")
                 train_loader = DataLoader(
                     train_dataset,
@@ -719,10 +1075,18 @@ def main():
                     pin_memory=True,
                     drop_last=True,
                 )
-                train_loss, train_acc = train_epoch(
+                train_loss, train_ce, train_vat, train_acc = train_epoch_sam_vat(
                     model, train_loader, optimizer, scheduler, device, epoch, criterion,
-                    grad_accum_steps=config['grad_accum_steps'], max_grad_norm=0.5, use_amp=True,
-                    mask_aug_prob=config['mask_aug_prob']
+                    grad_accum_steps=config['grad_accum_steps'],
+                    max_grad_norm=0.5,
+                    use_amp=True,
+                    mask_aug_prob=config['mask_aug_prob'],
+                    use_sam=config['use_sam'],
+                    use_vat=config['use_vat'],
+                    sam_rho=config['sam_rho'],
+                    vat_eps=config['vat_eps'],
+                    vat_xi=config['vat_xi'],
+                    vat_weight=config['vat_weight'],
                 )
             else:
                 raise e
@@ -734,10 +1098,10 @@ def main():
         plateau_scheduler.step(val_acc)
         
         # Log results
+        current_lr = (optimizer.base_optimizer if config['use_sam'] else optimizer).param_groups[0]['lr']
         auc_str = f", Val AUC: {val_auc:.4f}" if val_auc is not None else ""
-        current_lr = optimizer.param_groups[0]['lr']
         print(f"\nEpoch {epoch}:")
-        print(f"  Train Loss: {train_loss:.4f}, Train Acc: {train_acc*100:.2f}%")
+        print(f"  Train Loss: {train_loss:.4f} (CE: {train_ce:.4f}, VAT: {train_vat:.4f}), Train Acc: {train_acc*100:.2f}%")
         print(f"  Val Loss: {val_loss:.4f}, Val Acc: {val_acc*100:.2f}%{auc_str} | LR: {current_lr:.2e}")
         if len(val_per_class) > 1:
             for c, acc in enumerate(val_per_class):
@@ -746,6 +1110,8 @@ def main():
         results.append({
             'epoch': epoch,
             'train_loss': train_loss,
+            'train_ce': train_ce,
+            'train_vat': train_vat,
             'train_acc': train_acc,
             'val_loss': val_loss,
             'val_acc': val_acc,
@@ -776,7 +1142,7 @@ def main():
             print(f"  Best val_acc: {best_val_acc*100:.2f}% at epoch {early_stopping.best_epoch}")
             break
         
-        # Periodic GPU cache cleanup to prevent memory fragmentation
+        # Periodic GPU cache cleanup
         if epoch % 5 == 0:
             torch.cuda.empty_cache()
             gc.collect()
@@ -788,7 +1154,7 @@ def main():
     
     # Final evaluation on validation set
     val_loss, val_acc, val_per_class, val_auc = evaluate(model, val_loader, device, criterion)
-    print(f"\n{'='*60}")
+    print(f"\n{'='*70}")
     print(f"FINAL VALIDATION RESULTS:")
     print(f"  Val Loss: {val_loss:.4f}")
     print(f"  Val Accuracy: {val_acc*100:.2f}%")
@@ -803,7 +1169,7 @@ def main():
     test_auc = None
     if test_loader is not None:
         test_loss, test_acc, test_per_class, test_auc = evaluate(model, test_loader, device, criterion)
-        print(f"\n{'='*60}")
+        print(f"\n{'='*70}")
         print(f"FINAL TEST RESULTS:")
         print(f"  Test Loss: {test_loss:.4f}")
         print(f"  Test Accuracy: {test_acc*100:.2f}%")
@@ -829,7 +1195,7 @@ def main():
             'early_stop_triggered': early_stopping.early_stop,
         }, f, indent=2)
     
-    print(f"\n{'='*60}")
+    print(f"\n{'='*70}")
     print(f"Training completed!")
     print(f"Best validation accuracy: {best_val_acc*100:.2f}%")
     if best_val_auc is not None:
@@ -841,7 +1207,7 @@ def main():
             print(f"Final test AUC-ROC: {test_auc:.4f}")
     print(f"Total epochs trained: {epoch}")
     print(f"Results saved to: {results_path}")
-    print(f"{'='*60}")
+    print(f"{'='*70}")
 
 
 if __name__ == '__main__':

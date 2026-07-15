@@ -1,0 +1,132 @@
+[Init] TMPDIR set to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/tmp (avoids /tmp disk-full)
+[Init] torch multiprocessing sharing strategy: file_system
+Auto-selected GPU 1
+Using device: cuda
+GPU: NVIDIA H20
+Memory: 102.1 GB
+Config:
+  - SAM: True, rho=0.05
+  - VAT: True, eps=1.0, weight=0.3
+  - Batch Size: 512 (large batch for H20 97GB)
+  - LR: 0.004 (scaled for large batch)
+  - Dropout: 0.15
+  - Label Smoothing: 0.1
+Dataset human_enhancers_cohn: available
+Dataset human_nontata_promoters: available
+
+======================================================================
+Dataset: human_enhancers_cohn
+Max Length: 500
+Batch Size: 512 (large batch for H20 97GB)
+SAM: True, rho=0.05
+VAT: True, eps=1.0, weight=0.3
+======================================================================
+
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Test samples: 6948
+Train samples: 20843, Val samples: 6948
+[Disk] TMPDIR free space: 13661.3 GB
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with SAM + VAT + Large Batch...
+  SAM: True, rho=0.05
+  VAT: True, eps=1.0, weight=0.3
+  Batch Size: 512, Grad Accum: 1
+  LR: 0.004, Weight Decay: 0.05
+  Dropout: 0.15, Label Smoothing: 0.1
+Error running human_enhancers_cohn: 'HyenaDNAModel' object has no attribute 'embeddings'
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 790, in main
+    result = run_dataset(
+        dataset_info, pretrained_path, data_path, output_dir, device,
+    ...<6 lines>...
+        grad_accum_steps=args.grad_accum_steps, batch_size=args.batch_size,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 601, in run_dataset
+    train_loss, train_ce, train_vat, train_acc = train_epoch_sam_vat(
+                                                 ~~~~~~~~~~~~~~~~~~~^
+        model, train_loader, optimizer, scheduler, device, criterion,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        sam_rho=sam_rho, vat_eps=vat_eps, vat_xi=vat_xi, vat_weight=vat_weight,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 347, in train_epoch_sam_vat
+    vat_loss_val = compute_vat_loss(
+        model, seq_ids, logits.detach(), criterion,
+        eps=vat_eps, xi=vat_xi, n_power_iterations=1
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 123, in compute_vat_loss
+    embed_layer = model.backbone.embeddings.word_embeddings
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1928, in __getattr__
+    raise AttributeError(
+        f"'{type(self).__name__}' object has no attribute '{name}'"
+    )
+AttributeError: 'HyenaDNAModel' object has no attribute 'embeddings'
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/checkpoints/benchmark_sam_vat/benchmark_results.json
+
+======================================================================
+Dataset: human_nontata_promoters
+Max Length: 300
+Batch Size: 512 (large batch for H20 97GB)
+SAM: True, rho=0.05
+VAT: True, eps=1.0, weight=0.3
+======================================================================
+
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Test samples: 9034
+Train samples: 27097, Val samples: 9034
+[Disk] TMPDIR free space: 13658.7 GB
+Loaded weights. Missing: 0, Unexpected: 0
+Starting training with SAM + VAT + Large Batch...
+  SAM: True, rho=0.05
+  VAT: True, eps=1.0, weight=0.3
+  Batch Size: 512, Grad Accum: 1
+  LR: 0.004, Weight Decay: 0.05
+  Dropout: 0.15, Label Smoothing: 0.1
+Error running human_nontata_promoters: 'HyenaDNAModel' object has no attribute 'embeddings'
+Traceback (most recent call last):
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 790, in main
+    result = run_dataset(
+        dataset_info, pretrained_path, data_path, output_dir, device,
+    ...<6 lines>...
+        grad_accum_steps=args.grad_accum_steps, batch_size=args.batch_size,
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 601, in run_dataset
+    train_loss, train_ce, train_vat, train_acc = train_epoch_sam_vat(
+                                                 ~~~~~~~~~~~~~~~~~~~^
+        model, train_loader, optimizer, scheduler, device, criterion,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        sam_rho=sam_rho, vat_eps=vat_eps, vat_xi=vat_xi, vat_weight=vat_weight,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 347, in train_epoch_sam_vat
+    vat_loss_val = compute_vat_loss(
+        model, seq_ids, logits.detach(), criterion,
+        eps=vat_eps, xi=vat_xi, n_power_iterations=1
+    )
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/run_benchmark.py", line 123, in compute_vat_loss
+    embed_layer = model.backbone.embeddings.word_embeddings
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/cpfs/project/sais-ai-for-science-code/public/conda/miniconda3/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1928, in __getattr__
+    raise AttributeError(
+        f"'{type(self).__name__}' object has no attribute '{name}'"
+    )
+AttributeError: 'HyenaDNAModel' object has no attribute 'embeddings'
+Intermediate results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/checkpoints/benchmark_sam_vat/benchmark_results.json
+
+======================================================================
+BENCHMARK SUMMARY (SAM + VAT + Large Batch)
+======================================================================
+human_enhancers_cohn: ERROR - 'HyenaDNAModel' object has no attribute 'embeddings'
+human_nontata_promoters: ERROR - 'HyenaDNAModel' object has no attribute 'embeddings'
+
+Final results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/checkpoints/benchmark_sam_vat/benchmark_results.json
+======================================================================

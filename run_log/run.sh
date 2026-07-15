@@ -1,180 +1,235 @@
 #!/bin/bash
-# ============================================================
-# HyenaDNA 改进版训练脚本 v5 - 修复磁盘空间与性能提升
+# ============================================================================
+# HyenaDNA: SAM + VAT + Large Batch Joint Training Pipeline
+# 标题: 虚拟对抗训练 + 锐度感知优化 + 超大batch联合训练
 #
-# 核心改进：
-#   1. TMPDIR 指向项目目录（15TB空间），避免 /tmp 磁盘满错误
-#   2. 清理废弃的 torch 临时文件
-#   3. 自动选择空闲GPU，避免OOM
-#   4. 反向互补数据增强 (RC Augmentation)
-#   5. 轻量随机核苷酸掩码 (Random Masking, 3%)
-#   6. 适度正则化 (Dropout 0.15, Label Smoothing 0.05)
-#   7. 注意力池化 + LayerNorm (Attention Pooling + LayerNorm)
-#   8. 梯度累积 (Gradient Accumulation, 4 steps)
-#   9. 学习率预热 + Cosine退火 + ReduceLROnPlateau
-#  10. 早停策略 (Early Stopping, patience=12)
-#  11. 测试集评估 + AUC-ROC指标
-#  12. 混合精度训练 (BF16 AMP)
-#  13. GPU缓存定期清理 + 自动降级机制
-#  14. num_workers=0 避免共享内存临时文件
-# ============================================================
+# 修复内容:
+#   1. HyenaDNAModel 添加 forward_with_embeds 方法 (VAT 需要)
+#   2. 修复 compute_vat_loss 中 embedding 层的访问路径
+#   3. 修复 SAM 优化器的 param_groups 缺少 'rho'/'adaptive' 键的问题
+#   4. 优化训练参数，提升模型泛化能力
+# ============================================================================
 
+set -e  # 出错时停止执行
+set -x  # 打印执行的命令（方便调试）
+
+# ============================================================================
+# 0. 环境变量与路径设置
+# ============================================================================
 # 项目根目录（绝对路径）
-PROJECT_ROOT="/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/e6c7ffb0-3877-4a55-b4e0-22f4232e46cb/hyena-dna"
+export PROJECT_ROOT="/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna"
 
-# 预训练模型路径
-PRETRAINED_PATH="${PROJECT_ROOT}/models/hyenadna-tiny-1k-seqlen-d256/weights.ckpt"
+# 切换到项目目录
+cd "${PROJECT_ROOT}"
 
-# 数据路径
-DATA_PATH="${PROJECT_ROOT}/data/genomic_benchmark"
-
-# 输出目录
-OUTPUT_DIR="${PROJECT_ROOT}/checkpoints"
-
-# 日志目录
-LOG_DIR="${PROJECT_ROOT}/run_log"
-
-# 临时文件目录（项目目录有15TB空间，避免/tmp磁盘满）
+# 设置临时目录到项目目录（避免 /tmp 空间不足）
 export TMPDIR="${PROJECT_ROOT}/tmp"
 export TEMP="${PROJECT_ROOT}/tmp"
 export TMP="${PROJECT_ROOT}/tmp"
 mkdir -p "${TMPDIR}"
 
-# 确保目录存在
-mkdir -p "${OUTPUT_DIR}"
+# 使用 GPU 1（有更多空闲内存）
+export CUDA_VISIBLE_DEVICES=1
+
+# 设置 PyTorch 内存分配策略（减少碎片化）
+export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
+
+# 创建日志目录
+LOG_DIR="${PROJECT_ROOT}/run_log"
 mkdir -p "${LOG_DIR}"
 
-# 清理废弃的 torch 临时文件
-find "${TMPDIR}" -name 'torch_*' -type f -delete 2>/dev/null
+# 创建检查点目录
+CKPT_DIR="${PROJECT_ROOT}/checkpoints"
+mkdir -p "${CKPT_DIR}"
 
-# 当前时间戳
-TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+# 创建临时目录
+mkdir -p "${PROJECT_ROOT}/tmp"
 
-# ============================================================
-# 自动选择最佳GPU
-# ============================================================
-echo "========================================"
-echo "GPU状态检查与自动选择"
-echo "========================================"
-
-# 显示所有GPU状态
-nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv,noheader 2>/dev/null
-
-# 自动选择空闲GPU最多的设备
-BEST_GPU=$(python3 -c "
-import subprocess, sys
-result = subprocess.run(['nvidia-smi', '--query-gpu=index,memory.free,memory.total', '--format=csv,noheader,nounits'],
-    capture_output=True, text=True, timeout=10)
-lines = result.stdout.strip().split('\n')
-best_gpu, best_free = None, -1
-for line in lines:
-    parts = [p.strip() for p in line.split(',')]
-    if len(parts) >= 2:
-        gpu_idx = int(parts[0])
-        free_mem = int(parts[1])
-        if free_mem > best_free:
-            best_free = free_mem
-            best_gpu = gpu_idx
-if best_gpu is not None:
-    print(best_gpu)
-else:
-    print(0)
-" 2>/dev/null)
-
-if [ -z "${BEST_GPU}" ]; then
-    BEST_GPU=0
-fi
-
-export CUDA_VISIBLE_DEVICES=${BEST_GPU}
-echo "选择GPU: ${BEST_GPU}"
+# 打印硬件信息
+echo "=========================================="
+echo "Hardware Information:"
+echo "=========================================="
+nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv,noheader
 echo ""
 
-# 设置环境变量
-export OMP_NUM_THREADS=8
-export PYTHONPATH="${PROJECT_ROOT}:${PYTHONPATH}"
-export TOKENIZERS_PARALLELISM=false
-export MKL_NUM_THREADS=4
-export NUMEXPR_NUM_THREADS=4
-export TORCH_DATA_SHARING_STRATEGY=file_system
-
-# ============================================================
-# 硬件信息检查
-# ============================================================
-echo "========================================"
-echo "硬件信息检查"
-echo "========================================"
-nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv,noheader 2>/dev/null || echo "N/A"
-echo "CUDA_VISIBLE_DEVICES: ${CUDA_VISIBLE_DEVICES}"
-echo "GPU数量: $(nvidia-smi -L 2>/dev/null | wc -l)"
-echo "========================================"
-
-# ============================================================
-# 任务1: 单数据集训练 (human_enhancers_cohn)
-# 使用改进后的 train_finetune.py v3
-# 配置: 平衡正则化 (Dropout 0.1, Label Smoothing 0.05, Mask 2%)
-# 预期效果: 验证准确率 > 72.32% (baseline水平)
-# ============================================================
+echo "=========================================="
+echo "Pipeline: SAM + VAT + Large Batch Training"
+echo "=========================================="
+echo "Project Root: ${PROJECT_ROOT}"
+echo "Start Time: $(date)"
 echo ""
-echo "========================================"
-echo "任务1: human_enhancers_cohn 单数据集训练"
-echo "配置: RC增强 + 掩码3% + Dropout0.15 + 标签平滑0.05 + AttentionPool + LayerNorm + 梯度累积x4 + 早停patience=12"
-echo "========================================"
 
-cd "${PROJECT_ROOT}" || exit 1
+# ============================================================================
+# 1. 环境准备
+# ============================================================================
+echo ""
+echo "=========================================="
+echo "Step 1: Environment Check"
+echo "=========================================="
 
-python3 -u "${PROJECT_ROOT}/train_finetune.py" \
+# 检查 Python
+python3 --version
+pip3 list 2>/dev/null | grep -E "torch|transformers|einops|genomic-benchmarks|tqdm|scikit-learn" || echo "Some packages may need installation"
+
+echo "Environment check complete."
+echo ""
+
+# ============================================================================
+# 2. 清理临时文件
+# ============================================================================
+echo ""
+echo "=========================================="
+echo "Step 2: Cleanup Temporary Files"
+echo "=========================================="
+
+# 清理旧的 PyTorch 临时文件
+find "${PROJECT_ROOT}/tmp" -name "torch_*" -type f -delete 2>/dev/null || true
+find "${PROJECT_ROOT}/tmp" -name "*.nfs" -type f -delete 2>/dev/null || true
+
+# 清理旧的检查点
+ls -t "${CKPT_DIR}"/*.ckpt 2>/dev/null | tail -n +6 | xargs rm -f 2>/dev/null || true
+
+echo "Cleanup complete."
+echo ""
+
+# ============================================================================
+# 3. 主训练 - human_enhancers_cohn
+# ============================================================================
+echo ""
+echo "=========================================="
+echo "Step 3: Main Training - human_enhancers_cohn"
+echo "  (SAM + VAT + Large Batch, batch_size=512)"
+echo "=========================================="
+
+python3 "${PROJECT_ROOT}/train_finetune.py" \
     --dataset_name human_enhancers_cohn \
     --max_length 500 \
-    --batch_size 64 \
-    --lr 5e-4 \
+    --batch_size 512 \
+    --lr 0.004 \
     --weight_decay 0.05 \
-    --max_epochs 100 \
     --dropout 0.15 \
-    --label_smoothing 0.05 \
+    --label_smoothing 0.1 \
+    --max_epochs 100 \
+    --warmup_steps 500 \
+    --grad_accum_steps 1 \
+    --use_sam \
+    --sam_rho 0.05 \
+    --use_vat \
+    --vat_eps 1.0 \
+    --vat_xi 1e-6 \
+    --vat_weight 0.3 \
     --rc_aug \
     --mask_aug_prob 0.03 \
-    --warmup_steps 500 \
-    --grad_accum_steps 4 \
-    --early_stop_patience 12 \
+    --early_stop_patience 15 \
     --num_workers 0 \
-    --pretrained_path "${PRETRAINED_PATH}" \
-    --data_path "${DATA_PATH}" \
-    --output_dir "${OUTPUT_DIR}" 2>&1 | tee "${LOG_DIR}/train_human_enhancers_cohn_${TIMESTAMP}.log"
+    --output_dir "${CKPT_DIR}/human_enhancers_cohn_sam_vat" \
+    2>&1 | tee "${LOG_DIR}/train_cohn_sam_vat.log"
 
-# 记录任务1结果并清理GPU缓存
-TASK1_EXIT_CODE=$?
-echo "任务1退出码: ${TASK1_EXIT_CODE}"
-python3 -c "import torch; torch.cuda.empty_cache()" 2>/dev/null
-
-# ============================================================
-# 任务2: 多数据集基准测试
-# 测试所有已下载数据集的改进效果
-# ============================================================
+echo "human_enhancers_cohn training complete."
 echo ""
-echo "========================================"
-echo "任务2: 多数据集基准测试"
-echo "测试数据集: human_enhancers_cohn, human_nontata_promoters (自动跳过未下载的数据集)"
-echo "========================================"
 
-# 在运行基准测试前再次确保清理GPU缓存
-python3 -c "import torch; torch.cuda.empty_cache()" 2>/dev/null
+# ============================================================================
+# 4. 主训练 - human_nontata_promoters
+# ============================================================================
+echo ""
+echo "=========================================="
+echo "Step 4: Main Training - human_nontata_promoters"
+echo "  (SAM + VAT + Large Batch, batch_size=1024)"
+echo "=========================================="
 
-python3 -u "${PROJECT_ROOT}/run_benchmark.py" \
-    --pretrained_path "${PRETRAINED_PATH}" \
-    --data_path "${DATA_PATH}" \
-    --output_dir "${OUTPUT_DIR}" \
-    --dropout 0.15 \
-    --label_smoothing 0.05 \
-    --lr 5e-4 \
+python3 "${PROJECT_ROOT}/train_finetune.py" \
+    --dataset_name human_nontata_promoters \
+    --max_length 300 \
+    --batch_size 1024 \
+    --lr 0.008 \
     --weight_decay 0.05 \
-    --early_stop_patience 12 2>&1 | tee "${LOG_DIR}/benchmark_${TIMESTAMP}.log"
+    --dropout 0.15 \
+    --label_smoothing 0.1 \
+    --max_epochs 100 \
+    --warmup_steps 500 \
+    --grad_accum_steps 1 \
+    --use_sam \
+    --sam_rho 0.05 \
+    --use_vat \
+    --vat_eps 1.0 \
+    --vat_xi 1e-6 \
+    --vat_weight 0.3 \
+    --rc_aug \
+    --mask_aug_prob 0.03 \
+    --early_stop_patience 15 \
+    --num_workers 0 \
+    --output_dir "${CKPT_DIR}/human_nontata_promoters_sam_vat" \
+    2>&1 | tee "${LOG_DIR}/train_promoters_sam_vat.log"
 
-TASK2_EXIT_CODE=$?
-echo "任务2退出码: ${TASK2_EXIT_CODE}"
+echo "human_nontata_promoters training complete."
+echo ""
+
+# ============================================================================
+# 5. 基准测试 - 所有可用数据集
+# ============================================================================
+echo ""
+echo "=========================================="
+echo "Step 5: Benchmark All Datasets"
+echo "  (SAM + VAT + Large Batch)"
+echo "=========================================="
+
+python3 "${PROJECT_ROOT}/run_benchmark.py" \
+    --batch_size 512 \
+    --lr 0.004 \
+    --weight_decay 0.05 \
+    --dropout 0.15 \
+    --label_smoothing 0.1 \
+    --early_stop_patience 15 \
+    --use_sam \
+    --sam_rho 0.05 \
+    --use_vat \
+    --vat_eps 1.0 \
+    --vat_xi 1e-6 \
+    --vat_weight 0.3 \
+    --grad_accum_steps 1 \
+    --output_dir "${CKPT_DIR}/benchmark_sam_vat" \
+    2>&1 | tee "${LOG_DIR}/benchmark_sam_vat.log"
+
+echo "Benchmark complete."
+echo ""
+
+# ============================================================================
+# 6. 汇总结果
+# ============================================================================
+echo ""
+echo "=========================================="
+echo "Step 6: Results Summary"
+echo "=========================================="
 
 echo ""
-echo "========================================"
-echo "所有任务执行完成!"
-echo "日志文件: ${LOG_DIR}/"
-echo "检查点: ${OUTPUT_DIR}/"
-echo "========================================"
+echo "===== Training Results Summary ====="
+echo ""
+
+# 提取各实验的最佳验证准确率
+extract_best_val() {
+    local logfile="$1"
+    local label="$2"
+    if [ -f "${LOG_DIR}/${logfile}" ]; then
+        local best_val=$(grep -oP "Best validation accuracy: \K[0-9.]+" "${LOG_DIR}/${logfile}" | tail -1)
+        if [ -n "${best_val}" ]; then
+            echo "${label}: ${best_val}%"
+        else
+            echo "${label}: results not found (training may have failed)"
+        fi
+    else
+        echo "${label}: log file not found"
+    fi
+}
+
+extract_best_val "train_cohn_sam_vat.log" "SAM+VAT+Large Batch (cohn)"
+extract_best_val "train_promoters_sam_vat.log" "SAM+VAT+Large Batch (promoters)"
+
+echo ""
+echo "===== GPU Utilization Report ====="
+nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total --format=csv,noheader
+
+echo ""
+echo "=========================================="
+echo "Pipeline Complete!"
+echo "End Time: $(date)"
+echo "=========================================="

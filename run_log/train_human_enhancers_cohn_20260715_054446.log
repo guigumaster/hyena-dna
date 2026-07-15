@@ -1,7 +1,0 @@
-Using device: cuda
-GPU: NVIDIA H20
-Memory: 102.1 GB
-Loading dataset: human_enhancers_cohn
-RC Augmentation: True
-Random Masking: 0.05
-already downloaded train-human_enhancers_cohn

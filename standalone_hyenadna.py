@@ -722,6 +722,22 @@ class LMBackbone(nn.Module):
 
     def forward(self, input_ids, position_ids=None):
         hidden_states = self.embeddings(input_ids, position_ids=position_ids,)
+        return self._forward_from_embeddings(hidden_states)
+
+    def forward_with_embeds(self, embeddings):
+        """Forward pass using pre-computed embeddings (avoids embedding lookup).
+        
+        Used for Virtual Adversarial Training (VAT) where we need to perturb embeddings.
+        
+        Args:
+            embeddings: (batch, seqlen, d_model) pre-computed embeddings
+        Returns:
+            hidden_states: (batch, seqlen, d_model) output of the backbone
+        """
+        return self._forward_from_embeddings(embeddings)
+
+    def _forward_from_embeddings(self, hidden_states):
+        """Forward pass starting from embeddings (shared by forward and forward_with_embeds)."""
         residual = None
 
         for layer in self.layers:
@@ -912,6 +928,23 @@ class HyenaDNAModel(nn.Module):
 
     def forward(self, input_ids, position_ids=None, state=None): # state for the repo interface
         hidden_states = self.backbone(input_ids, position_ids=position_ids)
+
+        if self.use_head:
+            return self.head(hidden_states)
+        else:
+            return hidden_states
+
+    def forward_with_embeds(self, embeddings):
+        """Forward pass using pre-computed embeddings (avoids embedding lookup).
+
+        Used for Virtual Adversarial Training (VAT) where we need to perturb embeddings.
+
+        Args:
+            embeddings: (batch, seqlen, d_model) pre-computed embeddings
+        Returns:
+            hidden_states or logits depending on use_head
+        """
+        hidden_states = self.backbone.forward_with_embeds(embeddings)
 
         if self.use_head:
             return self.head(hidden_states)

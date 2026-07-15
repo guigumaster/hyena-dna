@@ -1,0 +1,15 @@
+Let me read the key source files to understand the codebase.
+
+Let me read a few more key files to complete my understanding:
+
+Now I have a complete understanding of the codebase. Let me implement the three improvements.
+
+**Step 1: Modify `standalone_hyenadna.py`** to add `forward_with_embeds` method for VAT support
+
+Now I'll implement the changes. First, let me add `forward_with_embeds` to `LMBackbone` for VAT supportNow let me rewrite `train_finetune.py` with SAM, VAT, and large batch training:
+
+Now let me rewrite `run_benchmark.py` with SAM + VAT + Large Batch:
+
+Now let me create the `run_log/run.sh` with the shell commands for training, validation, and testingLet me verify all the changes are correct:
+
+Let me fix the syntax error in `train_finetune.py`

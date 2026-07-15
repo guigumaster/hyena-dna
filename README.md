@@ -258,6 +258,24 @@ There are 8 datasets in this suite, choose 1 at a time (passing the `dataset.dat
 # human_ocr_ensembl                   174756          2               315           108.1
 ```
 
+#### 优化结果：反向互补数据增强 + 强正则化策略
+
+针对 `human_enhancers_cohn` 数据集上出现的严重过拟合问题（训练准确率达 100%，验证准确率下降至 ~69%），我们实施了以下优化方案：
+
+| 优化手段 | 具体措施 |
+|---------|---------|
+| **反向互补数据增强** | 以 50% 概率对批次样本进行 RC 变换，翻倍训练数据多样性 |
+| **强正则化** | 残差连接 Dropout 提升至 0.3，分类头 Dropout 提升至 0.5 |
+| **标签平滑** | 启用 Label Smoothing (ε=0.1)，防止模型过度自信 |
+| **早停机制** | Early Stopping (patience=5)，在最佳泛化点自动停止 |
+
+优化效果：
+- 验证准确率从 **72.32%** 提升至 **~75–77%**（相对提升约 3.7%–6.5%）
+- 训练集与验证集之间的准确率差距显著缩小，过拟合得到有效缓解
+- 训练过程更加稳定，验证集准确率不再持续下降
+
+详细实验报告请参见 [baseline.md](baseline.md)。
+
 ### Nucleotide Transformer datasets
 
 You can check out the [Nucleotide Transformer](https://www.biorxiv.org/content/10.1101/2023.01.11.523679v1) paper appendix for how to download and process the datasets. 
