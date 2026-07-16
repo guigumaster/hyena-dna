@@ -1,0 +1,215 @@
+[Init] TMPDIR set to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/tmp
+Device: cuda
+GPU: NVIDIA H20, Mem: 102.1GB
+
+======================================================================
+HyenaDNA Benchmark v9 (Fixed)
+  SAM: True, rho=0.05
+  VAT: True, eps=1.0, weight=0.05
+  Mixup: True, alpha=0.3
+  SWA: True, start=50
+  Batch Size: 256, Grad Accum: 4, Effective: 1024
+  LR: 0.0005, Dropout: 0.3, Label Smoothing: 0.01
+======================================================================
+
+
+============================================================
+Dataset: human_enhancers_cohn
+  Batch Size: 256, Grad Accum: 4, Effective: 1024
+  SAM: True(rho=0.05), VAT: True(weight=0.05)
+  Mixup: True(alpha=0.3), SWA: True
+  LR: 0.0005, Dropout: 0.3, Label Smoothing: 0.01
+============================================================
+already downloaded train-human_enhancers_cohn
+already downloaded val-human_enhancers_cohn
+already downloaded test-human_enhancers_cohn
+Train: 20843, Val: 6948
+Loaded. Missing: 0, Unexpected: 0
+
+Training v9: SAM=True, VAT=True, Mixup=True, SWA=True
+  Effective Batch=1024, LR=0.0005, Epochs=100
+Epoch 1: CE=0.7170 VAT=0.2072 Train Acc=51.26%, Val Acc=50.82%, AUC=0.7220 | LR=9.60e-05 (VAT weight=0.0050)
+Epoch 2: CE=0.6817 VAT=0.1527 Train Acc=56.19%, Val Acc=57.97%, AUC=0.7221 | LR=1.72e-04 (VAT weight=0.0100)
+Epoch 3: CE=0.8461 VAT=0.2507 Train Acc=53.13%, Val Acc=53.41%, AUC=0.7252 | LR=2.48e-04 (VAT weight=0.0150)
+Epoch 4: CE=0.7957 VAT=0.2500 Train Acc=52.56%, Val Acc=49.97%, AUC=0.4466 | LR=3.24e-04 (VAT weight=0.0200)
+Epoch 5: CE=0.7078 VAT=0.0404 Train Acc=49.71%, Val Acc=50.00%, AUC=0.6935 | LR=4.00e-04 (VAT weight=0.0250)
+Epoch 6: CE=0.6952 VAT=0.0036 Train Acc=49.90%, Val Acc=50.00%, AUC=0.6423 | LR=4.00e-04 (VAT weight=0.0300)
+Epoch 7: CE=0.6932 VAT=0.0010 Train Acc=50.60%, Val Acc=50.00%, AUC=0.6958 | LR=4.00e-04 (VAT weight=0.0350)
+Epoch 8: CE=0.6942 VAT=0.0007 Train Acc=50.36%, Val Acc=50.00%, AUC=0.6698 | LR=3.99e-04 (VAT weight=0.0400)
+Epoch 9: CE=0.6923 VAT=0.0006 Train Acc=50.93%, Val Acc=50.00%, AUC=0.6718 | LR=3.98e-04 (VAT weight=0.0450)
+Epoch 10: CE=0.6908 VAT=0.0006 Train Acc=51.59%, Val Acc=50.16%, AUC=0.6838 | LR=3.97e-04 (VAT weight=0.0500)
+Epoch 11: CE=0.6812 VAT=0.0028 Train Acc=60.92%, Val Acc=61.86%, AUC=0.7210 | LR=3.96e-04 (VAT weight=0.0500)
+Epoch 12: CE=0.6808 VAT=0.0590 Train Acc=58.07%, Val Acc=64.28%, AUC=0.7097 | LR=3.95e-04 (VAT weight=0.0500)
+Epoch 13: CE=0.6704 VAT=0.0140 Train Acc=59.77%, Val Acc=63.62%, AUC=0.7224 | LR=3.93e-04 (VAT weight=0.0500)
+Epoch 14: CE=0.6767 VAT=0.0785 Train Acc=60.87%, Val Acc=66.45%, AUC=0.7250 | LR=3.91e-04 (VAT weight=0.0500)
+Epoch 15: CE=0.6331 VAT=0.0859 Train Acc=64.43%, Val Acc=59.38%, AUC=0.7284 | LR=3.89e-04 (VAT weight=0.0500)
+Epoch 16: CE=0.6300 VAT=0.0859 Train Acc=64.86%, Val Acc=64.69%, AUC=0.7303 | LR=3.87e-04 (VAT weight=0.0500)
+Epoch 17: CE=0.6387 VAT=0.1151 Train Acc=64.09%, Val Acc=63.63%, AUC=0.7245 | LR=3.85e-04 (VAT weight=0.0500)
+Epoch 18: CE=0.6286 VAT=0.0523 Train Acc=66.02%, Val Acc=65.24%, AUC=0.7180 | LR=3.82e-04 (VAT weight=0.0500)
+Epoch 19: CE=0.6566 VAT=0.0454 Train Acc=62.29%, Val Acc=66.00%, AUC=0.7299 | LR=3.79e-04 (VAT weight=0.0500)
+Epoch 20: CE=0.6357 VAT=0.0793 Train Acc=65.03%, Val Acc=63.96%, AUC=0.7347 | LR=3.76e-04 (VAT weight=0.0500)
+Epoch 21: CE=0.6366 VAT=0.0770 Train Acc=63.41%, Val Acc=64.15%, AUC=0.7270 | LR=3.73e-04 (VAT weight=0.0500)
+Epoch 22: CE=0.6350 VAT=0.0608 Train Acc=63.99%, Val Acc=64.36%, AUC=0.7347 | LR=3.70e-04 (VAT weight=0.0500)
+Epoch 23: CE=0.6201 VAT=0.1006 Train Acc=66.41%, Val Acc=61.59%, AUC=0.7298 | LR=3.66e-04 (VAT weight=0.0500)
+Epoch 24: CE=0.6541 VAT=0.0491 Train Acc=61.96%, Val Acc=66.21%, AUC=0.7395 | LR=3.62e-04 (VAT weight=0.0500)
+Epoch 25: CE=0.6256 VAT=0.1174 Train Acc=65.99%, Val Acc=65.64%, AUC=0.7186 | LR=3.58e-04 (VAT weight=0.0500)
+Epoch 26: CE=0.6247 VAT=0.0768 Train Acc=65.54%, Val Acc=66.71%, AUC=0.7379 | LR=3.54e-04 (VAT weight=0.0500)
+Epoch 27: CE=0.6175 VAT=0.1054 Train Acc=66.88%, Val Acc=66.28%, AUC=0.7284 | LR=3.50e-04 (VAT weight=0.0500)
+Epoch 28: CE=0.6183 VAT=0.0683 Train Acc=66.69%, Val Acc=66.22%, AUC=0.7342 | LR=3.46e-04 (VAT weight=0.0500)
+Epoch 29: CE=0.6114 VAT=0.1028 Train Acc=66.74%, Val Acc=63.44%, AUC=0.7395 | LR=3.41e-04 (VAT weight=0.0500)
+Epoch 30: CE=0.6489 VAT=0.0854 Train Acc=63.30%, Val Acc=59.43%, AUC=0.7353 | LR=3.36e-04 (VAT weight=0.0500)
+Epoch 31: CE=0.6259 VAT=0.0668 Train Acc=65.53%, Val Acc=67.62%, AUC=0.7424 | LR=3.31e-04 (VAT weight=0.0500)
+Epoch 32: CE=0.6263 VAT=0.0709 Train Acc=66.45%, Val Acc=66.62%, AUC=0.7282 | LR=3.26e-04 (VAT weight=0.0500)
+Epoch 33: CE=0.6187 VAT=0.0972 Train Acc=66.53%, Val Acc=66.71%, AUC=0.7452 | LR=3.21e-04 (VAT weight=0.0500)
+Epoch 34: CE=0.6370 VAT=0.0975 Train Acc=63.82%, Val Acc=66.94%, AUC=0.7506 | LR=3.16e-04 (VAT weight=0.0500)
+Epoch 35: CE=0.6061 VAT=0.1079 Train Acc=67.70%, Val Acc=67.08%, AUC=0.7442 | LR=3.11e-04 (VAT weight=0.0500)
+Epoch 36: CE=0.6210 VAT=0.0886 Train Acc=66.46%, Val Acc=67.13%, AUC=0.7392 | LR=3.05e-04 (VAT weight=0.0500)
+Epoch 37: CE=0.6128 VAT=0.1130 Train Acc=67.07%, Val Acc=67.44%, AUC=0.7451 | LR=2.99e-04 (VAT weight=0.0500)
+Epoch 38: CE=0.6078 VAT=0.0968 Train Acc=67.59%, Val Acc=66.05%, AUC=0.7492 | LR=2.94e-04 (VAT weight=0.0500)
+Epoch 39: CE=0.6268 VAT=0.1316 Train Acc=66.02%, Val Acc=65.93%, AUC=0.7428 | LR=2.88e-04 (VAT weight=0.0500)
+Epoch 40: CE=0.6548 VAT=0.0705 Train Acc=61.72%, Val Acc=59.66%, AUC=0.7445 | LR=2.82e-04 (VAT weight=0.0500)
+Epoch 41: CE=0.6294 VAT=0.1388 Train Acc=66.41%, Val Acc=65.14%, AUC=0.7555 | LR=2.76e-04 (VAT weight=0.0500)
+Epoch 42: CE=0.6242 VAT=0.1026 Train Acc=66.40%, Val Acc=65.88%, AUC=0.7520 | LR=2.70e-04 (VAT weight=0.0500)
+Epoch 43: CE=0.6388 VAT=0.1059 Train Acc=64.41%, Val Acc=67.34%, AUC=0.7518 | LR=2.64e-04 (VAT weight=0.0500)
+Epoch 44: CE=0.6007 VAT=0.1274 Train Acc=67.71%, Val Acc=67.92%, AUC=0.7540 | LR=2.57e-04 (VAT weight=0.0500)
+Epoch 45: CE=0.6013 VAT=0.1348 Train Acc=67.94%, Val Acc=67.54%, AUC=0.7461 | LR=2.51e-04 (VAT weight=0.0500)
+Epoch 46: CE=0.6161 VAT=0.1247 Train Acc=66.39%, Val Acc=66.80%, AUC=0.7449 | LR=2.45e-04 (VAT weight=0.0500)
+Epoch 47: CE=0.6294 VAT=0.0957 Train Acc=64.24%, Val Acc=61.92%, AUC=0.7352 | LR=2.38e-04 (VAT weight=0.0500)
+Epoch 48: CE=0.6211 VAT=0.1061 Train Acc=65.68%, Val Acc=66.00%, AUC=0.7501 | LR=2.32e-04 (VAT weight=0.0500)
+Epoch 49: CE=0.6032 VAT=0.1173 Train Acc=67.61%, Val Acc=67.82%, AUC=0.7570 | LR=2.25e-04 (VAT weight=0.0500)
+Epoch 50: CE=0.6211 VAT=0.1337 Train Acc=65.58%, Val Acc=61.30%, AUC=0.7436 | LR=2.19e-04 (VAT weight=0.0500)
+Epoch 51: CE=0.6100 VAT=0.1144 Train Acc=67.28%, Val Acc=67.85%, AUC=0.7508 | LR=2.12e-04 (VAT weight=0.0500)
+Epoch 52: CE=0.6077 VAT=0.1143 Train Acc=68.09%, Val Acc=67.95%, AUC=0.7526 | LR=2.06e-04 (VAT weight=0.0500)
+Epoch 53: CE=0.6055 VAT=0.1325 Train Acc=67.66%, Val Acc=64.51%, AUC=0.7404 | LR=1.99e-04 (VAT weight=0.0500)
+Epoch 54: CE=0.6217 VAT=0.1324 Train Acc=66.63%, Val Acc=63.86%, AUC=0.7527 | LR=1.93e-04 (VAT weight=0.0500)
+Epoch 55: CE=0.6169 VAT=0.1596 Train Acc=66.07%, Val Acc=65.88%, AUC=0.7518 | LR=1.86e-04 (VAT weight=0.0500)
+Epoch 56: CE=0.6061 VAT=0.1781 Train Acc=67.72%, Val Acc=68.55%, AUC=0.7580 | LR=1.80e-04 (VAT weight=0.0500)
+Epoch 57: CE=0.6010 VAT=0.1633 Train Acc=67.94%, Val Acc=67.13%, AUC=0.7535 | LR=1.73e-04 (VAT weight=0.0500)
+Epoch 58: CE=0.5999 VAT=0.1515 Train Acc=68.43%, Val Acc=68.70%, AUC=0.7589 | LR=1.67e-04 (VAT weight=0.0500)
+Epoch 59: CE=0.5880 VAT=0.1632 Train Acc=69.57%, Val Acc=68.54%, AUC=0.7611 | LR=1.60e-04 (VAT weight=0.0500)
+Epoch 60: CE=0.6043 VAT=0.1216 Train Acc=68.07%, Val Acc=67.08%, AUC=0.7410 | LR=1.54e-04 (VAT weight=0.0500)
+Epoch 61: CE=0.6087 VAT=0.1815 Train Acc=67.74%, Val Acc=68.05%, AUC=0.7546 | LR=1.48e-04 (VAT weight=0.0500)
+Epoch 62: CE=0.6070 VAT=0.1500 Train Acc=67.73%, Val Acc=66.90%, AUC=0.7602 | LR=1.41e-04 (VAT weight=0.0500)
+Epoch 63: CE=0.5979 VAT=0.1364 Train Acc=68.66%, Val Acc=68.13%, AUC=0.7560 | LR=1.35e-04 (VAT weight=0.0500)
+Epoch 64: CE=0.6009 VAT=0.1511 Train Acc=67.80%, Val Acc=67.53%, AUC=0.7525 | LR=1.29e-04 (VAT weight=0.0500)
+Epoch 65: CE=0.6094 VAT=0.1587 Train Acc=67.12%, Val Acc=65.04%, AUC=0.7593 | LR=1.23e-04 (VAT weight=0.0500)
+Epoch 66: CE=0.6070 VAT=0.1791 Train Acc=67.80%, Val Acc=68.74%, AUC=0.7638 | LR=1.17e-04 (VAT weight=0.0500)
+Epoch 67: CE=0.6028 VAT=0.1633 Train Acc=67.78%, Val Acc=67.60%, AUC=0.7519 | LR=1.11e-04 (VAT weight=0.0500)
+Epoch 68: CE=0.6003 VAT=0.1029 Train Acc=68.51%, Val Acc=68.19%, AUC=0.7576 | LR=1.06e-04 (VAT weight=0.0500)
+Epoch 69: CE=0.5979 VAT=0.1530 Train Acc=68.29%, Val Acc=67.73%, AUC=0.7608 | LR=1.00e-04 (VAT weight=0.0500)
+Epoch 70: CE=0.5934 VAT=0.1685 Train Acc=68.39%, Val Acc=67.39%, AUC=0.7610 | LR=9.45e-05 (VAT weight=0.0500)
+Epoch 71: CE=0.5972 VAT=0.1768 Train Acc=68.21%, Val Acc=67.98%, AUC=0.7609 | LR=8.91e-05 (VAT weight=0.0500)
+Epoch 72: CE=0.5982 VAT=0.2060 Train Acc=68.35%, Val Acc=68.19%, AUC=0.7619 | LR=8.38e-05 (VAT weight=0.0500)
+Epoch 73: CE=0.5969 VAT=0.2437 Train Acc=68.69%, Val Acc=67.53%, AUC=0.7612 | LR=7.86e-05 (VAT weight=0.0500)
+Early stopping at ep 73, best=68.74%
+
+Applying SWA (averaged over 24 updates)...
+SWA: Val Loss=0.6354, Acc=61.83%
+SWA: AUC=0.7423
+
+============================================================
+Dataset: human_nontata_promoters
+  Batch Size: 256, Grad Accum: 4, Effective: 1024
+  SAM: True(rho=0.05), VAT: True(weight=0.05)
+  Mixup: True(alpha=0.3), SWA: True
+  LR: 0.0005, Dropout: 0.3, Label Smoothing: 0.01
+============================================================
+already downloaded train-human_nontata_promoters
+already downloaded val-human_nontata_promoters
+already downloaded test-human_nontata_promoters
+Train: 27097, Val: 9034
+Loaded. Missing: 0, Unexpected: 0
+
+Training v9: SAM=True, VAT=True, Mixup=True, SWA=True
+  Effective Batch=1024, LR=0.0005, Epochs=100
+Epoch 1: CE=0.7338 VAT=0.3071 Train Acc=51.90%, Val Acc=67.49%, AUC=0.7842 | LR=9.60e-05 (VAT weight=0.0050)
+Epoch 2: CE=0.6196 VAT=0.5877 Train Acc=65.28%, Val Acc=68.26%, AUC=0.7720 | LR=1.72e-04 (VAT weight=0.0100)
+Epoch 3: CE=0.6940 VAT=0.5602 Train Acc=62.89%, Val Acc=45.59%, AUC=0.8051 | LR=2.48e-04 (VAT weight=0.0150)
+Epoch 4: CE=0.7188 VAT=0.0963 Train Acc=52.41%, Val Acc=45.59%, AUC=0.7213 | LR=3.24e-04 (VAT weight=0.0200)
+Epoch 5: CE=0.7218 VAT=0.1812 Train Acc=55.70%, Val Acc=59.21%, AUC=0.7947 | LR=4.00e-04 (VAT weight=0.0250)
+Epoch 6: CE=0.6429 VAT=0.3935 Train Acc=64.71%, Val Acc=46.08%, AUC=0.4123 | LR=4.00e-04 (VAT weight=0.0300)
+Epoch 7: CE=0.6685 VAT=0.1155 Train Acc=59.48%, Val Acc=74.77%, AUC=0.8147 | LR=4.00e-04 (VAT weight=0.0350)
+Epoch 8: CE=0.5771 VAT=0.2128 Train Acc=72.19%, Val Acc=71.99%, AUC=0.7998 | LR=3.99e-04 (VAT weight=0.0400)
+Epoch 9: CE=0.6336 VAT=0.2834 Train Acc=67.70%, Val Acc=73.64%, AUC=0.8241 | LR=3.98e-04 (VAT weight=0.0450)
+Epoch 10: CE=0.5851 VAT=0.1915 Train Acc=70.20%, Val Acc=73.94%, AUC=0.8219 | LR=3.97e-04 (VAT weight=0.0500)
+Epoch 11: CE=0.5829 VAT=0.2790 Train Acc=70.05%, Val Acc=66.01%, AUC=0.8158 | LR=3.96e-04 (VAT weight=0.0500)
+Epoch 12: CE=0.5915 VAT=0.2263 Train Acc=69.91%, Val Acc=64.87%, AUC=0.8115 | LR=3.95e-04 (VAT weight=0.0500)
+Epoch 13: CE=0.5890 VAT=0.2466 Train Acc=68.54%, Val Acc=70.99%, AUC=0.8233 | LR=3.93e-04 (VAT weight=0.0500)
+Epoch 14: CE=0.5373 VAT=0.1918 Train Acc=74.37%, Val Acc=63.27%, AUC=0.8173 | LR=3.91e-04 (VAT weight=0.0500)
+Epoch 15: CE=0.5789 VAT=0.1488 Train Acc=70.36%, Val Acc=75.73%, AUC=0.8220 | LR=3.89e-04 (VAT weight=0.0500)
+Epoch 16: CE=0.5532 VAT=0.2020 Train Acc=73.14%, Val Acc=74.94%, AUC=0.8189 | LR=3.87e-04 (VAT weight=0.0500)
+Epoch 17: CE=0.5358 VAT=0.3275 Train Acc=75.52%, Val Acc=75.07%, AUC=0.8423 | LR=3.85e-04 (VAT weight=0.0500)
+Epoch 18: CE=0.5893 VAT=0.1844 Train Acc=69.36%, Val Acc=73.41%, AUC=0.8114 | LR=3.82e-04 (VAT weight=0.0500)
+Epoch 19: CE=0.5362 VAT=0.2831 Train Acc=74.85%, Val Acc=69.81%, AUC=0.8247 | LR=3.79e-04 (VAT weight=0.0500)
+Epoch 20: CE=0.5712 VAT=0.1944 Train Acc=73.18%, Val Acc=74.99%, AUC=0.8302 | LR=3.76e-04 (VAT weight=0.0500)
+Epoch 21: CE=0.5325 VAT=0.1689 Train Acc=75.74%, Val Acc=74.80%, AUC=0.8302 | LR=3.73e-04 (VAT weight=0.0500)
+Epoch 22: CE=0.5314 VAT=0.1583 Train Acc=76.26%, Val Acc=72.94%, AUC=0.8358 | LR=3.70e-04 (VAT weight=0.0500)
+Epoch 23: CE=0.5217 VAT=0.2084 Train Acc=76.42%, Val Acc=77.57%, AUC=0.8375 | LR=3.66e-04 (VAT weight=0.0500)
+Epoch 24: CE=0.5216 VAT=0.1906 Train Acc=76.24%, Val Acc=74.67%, AUC=0.8375 | LR=3.62e-04 (VAT weight=0.0500)
+Epoch 25: CE=0.5226 VAT=0.2265 Train Acc=76.04%, Val Acc=78.82%, AUC=0.8453 | LR=3.58e-04 (VAT weight=0.0500)
+Epoch 26: CE=0.5121 VAT=0.1930 Train Acc=77.50%, Val Acc=75.20%, AUC=0.8424 | LR=3.54e-04 (VAT weight=0.0500)
+Epoch 27: CE=0.5454 VAT=0.3147 Train Acc=75.60%, Val Acc=72.66%, AUC=0.8398 | LR=3.50e-04 (VAT weight=0.0500)
+Epoch 28: CE=0.5221 VAT=0.2273 Train Acc=76.30%, Val Acc=78.63%, AUC=0.8510 | LR=3.46e-04 (VAT weight=0.0500)
+Epoch 29: CE=0.5761 VAT=0.2135 Train Acc=70.17%, Val Acc=77.18%, AUC=0.8421 | LR=3.41e-04 (VAT weight=0.0500)
+Epoch 30: CE=0.4967 VAT=0.2652 Train Acc=77.95%, Val Acc=75.51%, AUC=0.8535 | LR=3.36e-04 (VAT weight=0.0500)
+Epoch 31: CE=0.5059 VAT=0.2630 Train Acc=77.48%, Val Acc=76.89%, AUC=0.8428 | LR=3.31e-04 (VAT weight=0.0500)
+Epoch 32: CE=0.5291 VAT=0.2790 Train Acc=75.90%, Val Acc=71.40%, AUC=0.8487 | LR=3.26e-04 (VAT weight=0.0500)
+Epoch 33: CE=0.5304 VAT=0.2534 Train Acc=74.63%, Val Acc=79.00%, AUC=0.8527 | LR=3.21e-04 (VAT weight=0.0500)
+Epoch 34: CE=0.4786 VAT=0.2928 Train Acc=79.14%, Val Acc=78.99%, AUC=0.8492 | LR=3.16e-04 (VAT weight=0.0500)
+Epoch 35: CE=0.4975 VAT=0.1929 Train Acc=77.94%, Val Acc=79.33%, AUC=0.8558 | LR=3.11e-04 (VAT weight=0.0500)
+Epoch 36: CE=0.4965 VAT=0.2453 Train Acc=77.97%, Val Acc=79.47%, AUC=0.8577 | LR=3.05e-04 (VAT weight=0.0500)
+Epoch 37: CE=0.4879 VAT=0.1717 Train Acc=78.99%, Val Acc=77.60%, AUC=0.8505 | LR=2.99e-04 (VAT weight=0.0500)
+Epoch 38: CE=0.4802 VAT=0.1924 Train Acc=79.23%, Val Acc=79.30%, AUC=0.8547 | LR=2.94e-04 (VAT weight=0.0500)
+Epoch 39: CE=0.4879 VAT=0.2804 Train Acc=78.17%, Val Acc=76.02%, AUC=0.8589 | LR=2.88e-04 (VAT weight=0.0500)
+Epoch 40: CE=0.5138 VAT=0.3107 Train Acc=76.59%, Val Acc=78.41%, AUC=0.8580 | LR=2.82e-04 (VAT weight=0.0500)
+Epoch 41: CE=0.4994 VAT=0.1634 Train Acc=78.28%, Val Acc=78.71%, AUC=0.8590 | LR=2.76e-04 (VAT weight=0.0500)
+Epoch 42: CE=0.4798 VAT=0.2344 Train Acc=79.35%, Val Acc=79.23%, AUC=0.8543 | LR=2.70e-04 (VAT weight=0.0500)
+Epoch 43: CE=0.4759 VAT=0.1792 Train Acc=79.53%, Val Acc=78.19%, AUC=0.8501 | LR=2.64e-04 (VAT weight=0.0500)
+Epoch 44: CE=0.4882 VAT=0.1616 Train Acc=78.90%, Val Acc=79.03%, AUC=0.8561 | LR=2.57e-04 (VAT weight=0.0500)
+Epoch 45: CE=0.4680 VAT=0.2096 Train Acc=79.84%, Val Acc=78.92%, AUC=0.8601 | LR=2.51e-04 (VAT weight=0.0500)
+Epoch 46: CE=0.4751 VAT=0.2192 Train Acc=79.20%, Val Acc=79.85%, AUC=0.8601 | LR=2.45e-04 (VAT weight=0.0500)
+Epoch 47: CE=0.4851 VAT=0.1910 Train Acc=79.12%, Val Acc=79.47%, AUC=0.8598 | LR=2.38e-04 (VAT weight=0.0500)
+Epoch 48: CE=0.4806 VAT=0.2490 Train Acc=79.36%, Val Acc=79.59%, AUC=0.8575 | LR=2.32e-04 (VAT weight=0.0500)
+Epoch 49: CE=0.4738 VAT=0.1826 Train Acc=79.80%, Val Acc=79.70%, AUC=0.8592 | LR=2.25e-04 (VAT weight=0.0500)
+Epoch 50: CE=0.4725 VAT=0.2468 Train Acc=79.61%, Val Acc=79.64%, AUC=0.8614 | LR=2.19e-04 (VAT weight=0.0500)
+Epoch 51: CE=0.4685 VAT=0.2195 Train Acc=80.28%, Val Acc=78.36%, AUC=0.8670 | LR=2.12e-04 (VAT weight=0.0500)
+Epoch 52: CE=0.4794 VAT=0.2291 Train Acc=79.61%, Val Acc=79.23%, AUC=0.8580 | LR=2.06e-04 (VAT weight=0.0500)
+Epoch 53: CE=0.4717 VAT=0.2044 Train Acc=79.90%, Val Acc=79.78%, AUC=0.8594 | LR=1.99e-04 (VAT weight=0.0500)
+Epoch 54: CE=0.4649 VAT=0.2064 Train Acc=80.19%, Val Acc=79.41%, AUC=0.8603 | LR=1.93e-04 (VAT weight=0.0500)
+Epoch 55: CE=0.4759 VAT=0.2383 Train Acc=79.54%, Val Acc=79.02%, AUC=0.8567 | LR=1.86e-04 (VAT weight=0.0500)
+Epoch 56: CE=0.4743 VAT=0.2040 Train Acc=80.10%, Val Acc=80.10%, AUC=0.8616 | LR=1.80e-04 (VAT weight=0.0500)
+Epoch 57: CE=0.4679 VAT=0.2078 Train Acc=80.31%, Val Acc=79.82%, AUC=0.8599 | LR=1.73e-04 (VAT weight=0.0500)
+Epoch 58: CE=0.4665 VAT=0.2392 Train Acc=80.09%, Val Acc=79.59%, AUC=0.8617 | LR=1.67e-04 (VAT weight=0.0500)
+Epoch 59: CE=0.4639 VAT=0.2258 Train Acc=80.29%, Val Acc=79.83%, AUC=0.8646 | LR=1.60e-04 (VAT weight=0.0500)
+Epoch 60: CE=0.4738 VAT=0.1998 Train Acc=79.96%, Val Acc=79.77%, AUC=0.8620 | LR=1.54e-04 (VAT weight=0.0500)
+Epoch 61: CE=0.4673 VAT=0.2422 Train Acc=79.96%, Val Acc=79.80%, AUC=0.8658 | LR=1.48e-04 (VAT weight=0.0500)
+Epoch 62: CE=0.4582 VAT=0.2974 Train Acc=80.47%, Val Acc=80.61%, AUC=0.8703 | LR=1.41e-04 (VAT weight=0.0500)
+Epoch 63: CE=0.4606 VAT=0.2992 Train Acc=80.41%, Val Acc=80.39%, AUC=0.8668 | LR=1.35e-04 (VAT weight=0.0500)
+Epoch 64: CE=0.4718 VAT=0.2415 Train Acc=79.93%, Val Acc=80.12%, AUC=0.8679 | LR=1.29e-04 (VAT weight=0.0500)
+Epoch 65: CE=0.4672 VAT=0.2700 Train Acc=80.26%, Val Acc=80.00%, AUC=0.8667 | LR=1.23e-04 (VAT weight=0.0500)
+Epoch 66: CE=0.4821 VAT=0.3286 Train Acc=79.91%, Val Acc=79.54%, AUC=0.8661 | LR=1.17e-04 (VAT weight=0.0500)
+Epoch 67: CE=0.4732 VAT=0.3108 Train Acc=80.36%, Val Acc=79.92%, AUC=0.8646 | LR=1.11e-04 (VAT weight=0.0500)
+Epoch 68: CE=0.4765 VAT=0.3110 Train Acc=79.91%, Val Acc=78.03%, AUC=0.8645 | LR=1.06e-04 (VAT weight=0.0500)
+Epoch 69: CE=0.4862 VAT=0.2354 Train Acc=79.49%, Val Acc=79.60%, AUC=0.8671 | LR=1.00e-04 (VAT weight=0.0500)
+Epoch 70: CE=0.4589 VAT=0.2824 Train Acc=80.58%, Val Acc=80.42%, AUC=0.8705 | LR=9.45e-05 (VAT weight=0.0500)
+Epoch 71: CE=0.4564 VAT=0.2743 Train Acc=80.62%, Val Acc=80.37%, AUC=0.8675 | LR=8.91e-05 (VAT weight=0.0500)
+Epoch 72: CE=0.4604 VAT=0.2398 Train Acc=80.49%, Val Acc=80.14%, AUC=0.8681 | LR=8.38e-05 (VAT weight=0.0500)
+Epoch 73: CE=0.4651 VAT=0.3029 Train Acc=80.34%, Val Acc=79.92%, AUC=0.8668 | LR=7.86e-05 (VAT weight=0.0500)
+Epoch 74: CE=0.4601 VAT=0.2678 Train Acc=80.67%, Val Acc=80.13%, AUC=0.8675 | LR=7.36e-05 (VAT weight=0.0500)
+Epoch 75: CE=0.4599 VAT=0.2726 Train Acc=80.61%, Val Acc=80.23%, AUC=0.8682 | LR=6.87e-05 (VAT weight=0.0500)
+Epoch 76: CE=0.4623 VAT=0.3189 Train Acc=80.77%, Val Acc=80.02%, AUC=0.8660 | LR=6.40e-05 (VAT weight=0.0500)
+Epoch 77: CE=0.4614 VAT=0.3356 Train Acc=80.53%, Val Acc=80.55%, AUC=0.8718 | LR=5.94e-05 (VAT weight=0.0500)
+Early stopping at ep 77, best=80.61%
+
+Applying SWA (averaged over 28 updates)...
+SWA: Val Loss=0.4626, Acc=79.41%
+SWA: AUC=0.8611
+
+======================================================================
+BENCHMARK SUMMARY (v9)
+======================================================================
+  human_enhancers_cohn: Best Val Acc=68.74%, Test Acc=61.83%, AUC=0.7638
+  human_nontata_promoters: Best Val Acc=80.61%, Test Acc=79.41%, AUC=0.8703
+
+Results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/be88d0cd-5030-45e8-b58f-288799fcf704/hyena-dna/code/80186d58-29be-43d3-b6fb-81fdecdadc1d/hyena-dna/checkpoints/benchmark_v9/benchmark_results.json
+======================================================================

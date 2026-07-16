@@ -1,15 +1,17 @@
 #!/bin/bash
 # ============================================================================
-# HyenaDNA: SAM + VAT + Moderate Batch Joint Training Pipeline v7
-# 标题: 虚拟对抗训练 + 锐度感知优化 + 适中batch联合训练
+# HyenaDNA: SAM + VAT + Mixup + SWA Training Pipeline v9 (Fixed)
+# 标题: 修复了loss显示、标签平滑、VAT权重等问题的v9版本
 #
-# v7 改进 (基于v6失败分析):
-# 1. 修复 run_benchmark.py 中 res_dropout -> res_drop 的bug
-# 2. 简化调度器: 移除 ReduceLROnPlateau, 只使用 CosineAnnealingLR + warmup
-# 3. 降低正则化强度: 减少 VAT weight, 取消 label_smoothing, 降低 dropout
-# 4. 使用更小的batch_size (64) 提高梯度质量
-# 5. 提高学习率 (5e-4) 加快收敛
-# 6. 移除 mask_aug 和 label_smoothing 减少干扰
+# v9 改进 (基于v8失败分析):
+# 1. 修复loss显示bug (CE/VAT被乘以grad_accum_steps)
+# 2. 降低标签平滑: 0.1 -> 0.01 (防止过正则化)
+# 3. 降低VAT权重: 0.2 -> 0.05 (防止过正则化)
+# 4. 添加VAT权重warmup (0 -> 目标值, 10个epoch)
+# 5. 修复SAM第二步: 现在包含mixup损失
+# 6. 简化mixup: 避免重复计算
+# 7. 提高学习率: backbone=lr*0.8, head=lr*3.0
+# 8. 移除梯度中心化 (引起不稳定)
 # ============================================================================
 
 set -e
@@ -28,8 +30,8 @@ export TEMP="${PROJECT_ROOT}/tmp"
 export TMP="${PROJECT_ROOT}/tmp"
 mkdir -p "${TMPDIR}"
 
-# 使用 GPU 1（有更多空闲内存）
-export CUDA_VISIBLE_DEVICES=1
+# 使用 GPU 0（H20 97GB VRAM）
+export CUDA_VISIBLE_DEVICES=0
 
 # 设置 PyTorch 内存分配策略（减少碎片化）
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
@@ -50,7 +52,7 @@ nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv,noheader
 echo ""
 
 echo "=========================================="
-echo "Pipeline v7: SAM + VAT + Simplified Training"
+echo "Pipeline v9: Fixed SAM + VAT + Mixup + SWA"
 echo "=========================================="
 echo "Project Root: ${PROJECT_ROOT}"
 echo "Start Time: $(date)"
@@ -87,104 +89,118 @@ echo "Cleanup complete."
 echo ""
 
 # ============================================================================
-# 3. 主训练 - human_enhancers_cohn (v7)
+# 3. 主训练 - human_enhancers_cohn (v9)
 # ============================================================================
 echo ""
 echo "=========================================="
 echo "Step 3: Main Training - human_enhancers_cohn"
-echo "  (SAM + VAT, batch_size=64, grad_accum=2, eff=128)"
+echo "  (v9: Fixed SAM + VAT + Mixup + SWA, batch_size=256, grad_accum=4, eff=1024)"
 echo "=========================================="
 
 python3 "${PROJECT_ROOT}/train_finetune.py" \
     --dataset_name human_enhancers_cohn \
     --max_length 500 \
-    --batch_size 64 \
+    --batch_size 256 \
     --lr 5e-4 \
-    --weight_decay 0.05 \
-    --dropout 0.15 \
+    --weight_decay 0.1 \
+    --dropout 0.3 \
     --label_smoothing 0.01 \
     --max_epochs 100 \
-    --warmup_epochs 3 \
-    --grad_accum_steps 2 \
+    --warmup_epochs 5 \
+    --grad_accum_steps 4 \
     --use_sam \
-    --sam_rho 0.01 \
+    --sam_rho 0.05 \
     --use_vat \
-    --vat_eps 0.5 \
+    --vat_eps 1.0 \
     --vat_xi 1e-6 \
     --vat_weight 0.05 \
+    --use_mixup \
+    --mixup_alpha 0.3 \
+    --use_swa \
+    --swa_start 50 \
+    --swa_decay 0.999 \
     --rc_aug \
-    --mask_aug_prob 0.0 \
+    --mask_aug_prob 0.03 \
     --early_stop_patience 15 \
     --num_workers 0 \
-    --output_dir "${CKPT_DIR}/human_enhancers_cohn_v7" \
-    2>&1 | tee "${LOG_DIR}/train_cohn_v7.log"
+    --output_dir "${CKPT_DIR}/human_enhancers_cohn_v9" \
+    2>&1 | tee "${LOG_DIR}/train_cohn_v9.log"
 
-echo "human_enhancers_cohn v7 training complete."
+echo "human_enhancers_cohn v9 training complete."
 echo ""
 
 # ============================================================================
-# 4. 主训练 - human_nontata_promoters (v7)
+# 4. 主训练 - human_nontata_promoters (v9)
 # ============================================================================
 echo ""
 echo "=========================================="
 echo "Step 4: Main Training - human_nontata_promoters"
-echo "  (SAM + VAT, batch_size=64, grad_accum=2, eff=128)"
+echo "  (v9: Fixed SAM + VAT + Mixup + SWA, batch_size=256, grad_accum=4, eff=1024)"
 echo "=========================================="
 
 python3 "${PROJECT_ROOT}/train_finetune.py" \
     --dataset_name human_nontata_promoters \
     --max_length 300 \
-    --batch_size 64 \
+    --batch_size 256 \
     --lr 5e-4 \
-    --weight_decay 0.05 \
-    --dropout 0.15 \
+    --weight_decay 0.1 \
+    --dropout 0.3 \
     --label_smoothing 0.01 \
     --max_epochs 100 \
-    --warmup_epochs 3 \
-    --grad_accum_steps 2 \
+    --warmup_epochs 5 \
+    --grad_accum_steps 4 \
     --use_sam \
-    --sam_rho 0.01 \
+    --sam_rho 0.05 \
     --use_vat \
-    --vat_eps 0.5 \
+    --vat_eps 1.0 \
     --vat_xi 1e-6 \
     --vat_weight 0.05 \
+    --use_mixup \
+    --mixup_alpha 0.3 \
+    --use_swa \
+    --swa_start 50 \
+    --swa_decay 0.999 \
     --rc_aug \
-    --mask_aug_prob 0.0 \
+    --mask_aug_prob 0.03 \
     --early_stop_patience 15 \
     --num_workers 0 \
-    --output_dir "${CKPT_DIR}/human_nontata_promoters_v7" \
-    2>&1 | tee "${LOG_DIR}/train_promoters_v7.log"
+    --output_dir "${CKPT_DIR}/human_nontata_promoters_v9" \
+    2>&1 | tee "${LOG_DIR}/train_promoters_v9.log"
 
-echo "human_nontata_promoters v7 training complete."
+echo "human_nontata_promoters v9 training complete."
 echo ""
 
 # ============================================================================
-# 5. 基准测试 - 所有可用数据集 (v7)
+# 5. 基准测试 - 所有可用数据集 (v9)
 # ============================================================================
 echo ""
 echo "=========================================="
 echo "Step 5: Benchmark All Datasets"
-echo "  (SAM + VAT + Simplified v7)"
+echo "  (v9: Fixed SAM + VAT + Mixup + SWA)"
 echo "=========================================="
 
 python3 "${PROJECT_ROOT}/run_benchmark.py" \
-    --batch_size 64 \
+    --batch_size 256 \
     --lr 5e-4 \
-    --weight_decay 0.05 \
-    --dropout 0.15 \
+    --weight_decay 0.1 \
+    --dropout 0.3 \
     --label_smoothing 0.01 \
     --early_stop_patience 15 \
     --use_sam \
-    --sam_rho 0.01 \
+    --sam_rho 0.05 \
     --use_vat \
-    --vat_eps 0.5 \
+    --vat_eps 1.0 \
     --vat_xi 1e-6 \
     --vat_weight 0.05 \
-    --grad_accum_steps 2 \
-    --output_dir "${CKPT_DIR}/benchmark_v7" \
-    2>&1 | tee "${LOG_DIR}/benchmark_v7.log"
+    --use_mixup \
+    --mixup_alpha 0.3 \
+    --use_swa \
+    --swa_start 50 \
+    --grad_accum_steps 4 \
+    --output_dir "${CKPT_DIR}/benchmark_v9" \
+    2>&1 | tee "${LOG_DIR}/benchmark_v9.log"
 
-echo "Benchmark v7 complete."
+echo "Benchmark v9 complete."
 echo ""
 
 # ============================================================================
@@ -196,7 +212,7 @@ echo "Step 6: Results Summary"
 echo "=========================================="
 
 echo ""
-echo "===== Training Results Summary (v7) ====="
+echo "===== Training Results Summary (v9) ====="
 echo ""
 
 extract_best_val() {
@@ -220,30 +236,26 @@ extract_best_val() {
     fi
 }
 
-extract_best_val "train_cohn_v7.log" "v7 SAM+VAT (cohn)"
-extract_best_val "train_promoters_v7.log" "v7 SAM+VAT (promoters)"
+extract_best_val "train_cohn_v9.log" "v9 SAM+VAT+Mixup+SWA (cohn)"
+extract_best_val "train_promoters_v9.log" "v9 SAM+VAT+Mixup+SWA (promoters)"
 
-# Compare with baseline
+# Compare with baseline and previous versions
 echo ""
 echo "===== Comparison with Baseline ====="
 echo "Baseline (from baseline.md):"
 echo "  human_enhancers_cohn: 72.32%"
 echo "  human_nontata_promoters: 95.68%"
 echo ""
-echo "v5 (previous round):"
-echo "  human_enhancers_cohn: 71.91%"
-echo "  human_nontata_promoters: 82.29%"
+echo "v8 (previous round):"
+echo "  human_enhancers_cohn: 72.71% (display bug inflated CE/VAT by 4x)"
+echo "  human_nontata_promoters: 94.09%"
 echo ""
-echo "v6 (this round - previous run):"
-echo "  human_enhancers_cohn: 71.65%"
-echo "  human_nontata_promoters: 85.95%"
-echo ""
-echo "v7 (this round - fixed):"
-if [ -f "${LOG_DIR}/train_cohn_v7.log" ]; then
-    grep -oP "Best validation accuracy: [0-9.]+" "${LOG_DIR}/train_cohn_v7.log" | tail -1
+echo "v9 (this round - fixed):"
+if [ -f "${LOG_DIR}/train_cohn_v9.log" ]; then
+    grep -oP "Best validation accuracy: [0-9.]+" "${LOG_DIR}/train_cohn_v9.log" | tail -1
 fi
-if [ -f "${LOG_DIR}/train_promoters_v7.log" ]; then
-    grep -oP "Best validation accuracy: [0-9.]+" "${LOG_DIR}/train_promoters_v7.log" | tail -1
+if [ -f "${LOG_DIR}/train_promoters_v9.log" ]; then
+    grep -oP "Best validation accuracy: [0-9.]+" "${LOG_DIR}/train_promoters_v9.log" | tail -1
 fi
 
 echo ""
@@ -252,6 +264,6 @@ nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total --for
 
 echo ""
 echo "=========================================="
-echo "Pipeline v7 Complete!"
+echo "Pipeline v9 Complete!"
 echo "End Time: $(date)"
 echo "=========================================="

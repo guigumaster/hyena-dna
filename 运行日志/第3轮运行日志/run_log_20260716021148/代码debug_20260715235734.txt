@@ -1,0 +1,72 @@
+Let me start by understanding the project structure and reading the execution log.
+
+Let me read more of the log and examine the code filesLet me read the code files to understand the core issues:
+
+Let me examine the standalone_hyenadna.py for the `forward_with_embeds` method and understand the model architectureNow let me also examine the run_benchmark.py and understand the full picture
+
+Now I have a clear picture of the issues. Let me analyze the root causes:
+
+**Key Issues Found:**
+1. **Loss display bug (lines 554-555)**: `total_ce_loss += ce_loss.item() * grad_accum_steps` - `ce_loss` is NOT divided by `grad_accum_steps`, so this inflates the displayed CE/VAT by 4x. The real CE is ~0.716 (close to random 0.693), not 2.86.
+2. **Label smoothing too high (0.1)**: Penalizes correct predictions heavily, making convergence difficult
+3. **VAT weight too high (0.2)**: Dominates training, especially early on
+4. **SAM second step doesn't include mixup**: Inconsistent loss between SAM steps
+5. **Mixup inefficient**: Computes both original CE and mixup CE
+6. **Learning rate too low** for backbone (2.5e-4)
+
+Let me now read the rest of the log and also check the benchmark code:
+
+Now I have a comprehensive understanding of all the issues. Let me write the corrected code. The key problems are:
+
+1. **Loss display bug**: `total_ce_loss += ce_loss.item() * grad_accum_steps` inflates displayed CE/VAT by 4x
+2. **Label smoothing too high (0.1)**: For binary classification, this creates a strong penalty
+3. **VAT weight too high (0.2)**: Over-regularizes the model
+4. **SAM second step doesn't include mixup**: Inconsistent gradients
+5. **Too many regularizations**: Model is over-regularized and can't learn
+6. **Learning rate too low** for backbone
+
+Let me write the corrected `train_finetune.py`:
+
+Now let me update `run_benchmark.py` with the same fixes:
+
+Now let me rewrite `run_benchmark.py` with the same fixesNow let me update the `run.sh` with the v9 configurationLet me verify the Python syntax of the modified files:
+
+Both files are syntactically valid. Now let me execute the run.sh to test the codeThe script is running. Let me monitor the first epoch to confirm it's working correctly:
+
+The training is running in the background. Let me wait to see the first epoch results:
+
+There's a division by zero when `vat_warmup_epochs` is 0. Let me fix this:
+
+Now let me test again with a short runThe code is now working correctly. Here's a summary of the key improvements:
+
+## Summary of v9 Fixes
+
+### Test Results (2 epochs)
+| Metric | v8 (epoch 1) | v9 (epoch 1) | v9 (epoch 2) |
+|--------|-------------|-------------|-------------|
+| **CE Loss (displayed)** | 2.8636 (wrong!) | 0.7201 ✅ | 0.6918 ✅ |
+| **Val Accuracy** | 50.68% | 56.94% | **63.27%** |
+| **Val AUC** | 0.7136 | 0.6070 | 0.7069 |
+| **Class 0 Acc** | 1.50% | 51.09% | 43.15% |
+| **Class 1 Acc** | 99.86% | 62.78% | 83.39% |
+
+### Fixed Issues
+
+1. **Loss display bug** (lines 554-555 in v8): `total_ce_loss += ce_loss.item() * grad_accum_steps` inflated CE/VAT by 4x. Now correctly accumulated without multiplication.
+
+2. **Label smoothing too high**: Reduced from 0.1 → 0.01. The old value penalized correct predictions heavily.
+
+3. **VAT weight too high**: Reduced from 0.2 → 0.05 with a 10-epoch warmup. The old value dominated training.
+
+4. **SAM second step inconsistency**: Now uses the same `compute_loss()` function (including mixup) instead of a simplified version.
+
+5. **Learning rate ratios**: Increased backbone from 0.5x → 0.8x, head from 2.0x → 3.0x.
+
+6. **Removed gradient centralization**: Was causing instability in large-batch training.
+
+7. **Simplified mixup**: Uses a unified `compute_loss()` function that handles both CE and mixup together.
+
+### Files Modified
+- `train_finetune.py` - Complete v9 rewrite
+- `run_benchmark.py` - Complete v9 rewrite  
+- `run_log/run.sh` - Updated to v9 configs

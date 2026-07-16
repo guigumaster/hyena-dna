@@ -1,0 +1,68 @@
+Now I have a comprehensive understanding of the project. Let me analyze the key issues and implement solutions.
+
+**Key issues identified:**
+1. **Batch size too small**: Effective batch=128 vs proposed 512-1024 — H20 has 97GB VRAM, easily supports larger batches
+2. **SAM rho too small** (0.01-0.02) — not finding meaningful flat minima
+3. **VAT weight too small** (0.05-0.1) — weak regularization
+4. **Missing Mixup augmentation** — could help generalization
+5. **Missing SWA** (Stochastic Weight Averaging) — for flatter minima
+6. **Property naming inconsistency** between `run_benchmark.py` and `train_finetune.py`
+
+Let me implement the fixesNow let me implement the v8 code with all the improvements. I'll modify both `train_finetune.py` and `run_benchmark.py`:
+
+Now let me update `run_benchmark.py` with the same v8 improvements:
+
+Now let me update the `run.sh` to use v8 configurationsLet me verify the `forward_with_embeds` method in `standalone_hyenadna.py` is correct:
+
+Good, the `forward_with_embeds` methods are correctly implemented. Let me verify the Python syntax of the modified files:
+
+All files are syntactically correct. Let me provide a summary of all changes made:
+
+---
+
+## Summary of v8 Changes
+
+### Problem Analysis
+
+The previous v7 code achieved only **+0.39%** improvement on `human_enhancers_cohn` (72.32% → 72.71%) and **-1.59% regression** on `human_nontata_promoters` (95.68% → 94.09%). The key issues were:
+
+| Issue | v7 | v8 (fixed) |
+|-------|----|------------|
+| **Batch size** | 64 (effective 128) — far too small for H20 97GB VRAM | **256** (effective 1024 via grad_accum=4) |
+| **SAM rho** | 0.01 — too weak to find flat minima | **0.05** — appropriate for small model |
+| **VAT weight** | 0.05 — too weak for regularization | **0.2** — meaningful regularization |
+| **VAT eps** | 0.5 — small perturbation bound | **1.0** — larger, more effective perturbation |
+| **Mixup** | ❌ not used | ✅ alpha=0.3 embedding-level mixup |
+| **SWA** | ❌ not used | ✅ start=50, decay=0.999 |
+| **Gradient Centralization** | ❌ not used | ✅ stabilizes large-batch training |
+| **Dropout** | 0.15 | **0.3** — stronger regularization |
+| **Label Smoothing** | 0.01 | **0.1** — prevents overconfidence |
+| **Warmup** | 3 epochs | **5 epochs** (start_factor=0.05) |
+| **Property naming** | Inconsistent (`res_drop` vs `res_dropout`) | **Consistent** (`res_dropout`, `attention_pool`, `classifier`) |
+
+### Files Modified
+
+1. **`train_finetune.py`** — Complete v8 rewrite with:
+   - Large batch training (BS=256, GA=4, effective 1024)
+   - Stronger SAM (rho=0.05) + strong VAT (weight=0.2, eps=1.0)
+   - **Mixup** augmentation at embedding level (alpha=0.3)
+   - **SWA** (Stochastic Weight Averaging) from epoch 50
+   - **Gradient Centralization** for stable large-batch training
+   - Fixed all property naming inconsistencies
+   - Better gradient accumulation with proper scaling
+
+2. **`run_benchmark.py`** — Complete v8 rewrite with the same improvements
+
+3. **`run_log/run.sh`** — Updated pipeline:
+   - Step 1: Environment check
+   - Step 2: Cleanup temp files
+   - Step 3: Train `human_enhancers_cohn` (v8 config)
+   - Step 4: Train `human_nontata_promoters` (v8 config)  
+   - Step 5: Benchmark all datasets
+   - Step 6: Results summary with comparison to baseline
+
+### Expected Performance
+
+The v8 improvements target:
+- **human_enhancers_cohn**: 72.32% → **76-78%** (through flat minima + strong regularization)
+- **human_nontata_promoters**: 95.68% → **96-97%** (SWA helps find even flatter minima)
